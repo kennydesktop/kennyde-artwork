@@ -7,8 +7,7 @@ arch=('any')
 url="https://github.com/kennydesktop/kennyde-artwork"
 license=('CC-BY-SA-4.0')
 makedepends=('git')
-_repo=/data/GitHub/kennyde-artwork
-source=("kennyde-artwork::git+file://${_repo}#branch=main")
+source=("kennyde-artwork::git+https://github.com/kennydesktop/kennyde-artwork.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {
