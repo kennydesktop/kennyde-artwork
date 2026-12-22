@@ -1,0 +1,24 @@
+# Maintainer: Jeff Peterson (snekiepete)
+pkgname=kennyde-artwork
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="KennyDE logo, icons, login badge and wallpapers"
+arch=('any')
+url="https://github.com/kennydesktop/kennyde-artwork"
+license=('CC-BY-SA-4.0')
+makedepends=('git')
+_repo=/data/GitHub/kennyde-artwork
+source=("kennyde-artwork::git+file://${_repo}#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd kennyde-artwork
+  printf "1.0.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+  cd kennyde-artwork
+  make DESTDIR="$pkgdir" PREFIX=/usr install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 CREDITS "$pkgdir/usr/share/licenses/$pkgname/CREDITS"
+}

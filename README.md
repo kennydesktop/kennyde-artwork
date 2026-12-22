@@ -1,0 +1,20 @@
+# KennyDE artwork
+
+The logo, icons, login badge and wallpapers of [KennyDE](https://github.com/kennydesktop/kennyde).
+
+| | Installs to |
+|---|---|
+| Logo icon, 16-512 px | `/usr/share/icons/hicolor/<size>/apps/kennyde.png` |
+| Login badge (Slick Greeter) | `/usr/share/slick-greeter/badges/kennyde.svg` |
+| Wallpapers (Denim is KennyDE's default) | `/usr/share/backgrounds/kennyde/` |
+
+```sh
+make install        # PREFIX=/usr by default; DESTDIR for packaging
+```
+
+Arch: `packaging/arch/PKGBUILD`.
+
+## License
+
+[CC BY-SA 4.0](LICENSE): share and adapt freely, with credit, under the same license.
+See [CREDITS](CREDITS). (The KennyDE code is GPL-3.0-or-later, in its own repo.)

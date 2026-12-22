@@ -1,0 +1,21 @@
+PREFIX  ?= /usr
+DESTDIR ?=
+ICON_SIZES = 16 22 24 32 48 64 128 256 512
+
+all:
+
+install:
+	for s in $(ICON_SIZES); do \
+		install -Dm644 icons/hicolor/$${s}x$${s}/apps/kennyde.png \
+			"$(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/kennyde.png"; \
+	done
+	install -Dm644 slick-greeter/badges/kennyde.svg "$(DESTDIR)$(PREFIX)/share/slick-greeter/badges/kennyde.svg"
+	install -d "$(DESTDIR)$(PREFIX)/share/backgrounds/kennyde"
+	install -m644 backgrounds/*.jpg "$(DESTDIR)$(PREFIX)/share/backgrounds/kennyde/"
+
+uninstall:
+	for s in $(ICON_SIZES); do rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/kennyde.png"; done
+	rm -f "$(DESTDIR)$(PREFIX)/share/slick-greeter/badges/kennyde.svg"
+	rm -rf "$(DESTDIR)$(PREFIX)/share/backgrounds/kennyde"
+
+.PHONY: all install uninstall
