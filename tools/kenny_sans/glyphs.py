@@ -178,16 +178,44 @@ def d_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("D", "1 classic")
-def D1():
-    return 820, d_shape(820, CAP, S * 1.08, CAP * 0.33)
-
-
-@glyph("D", "2 half stem")
-def D2():
+@glyph("D")
+def D():
+    """D: square back that stops halfway up (like the B), bowl rounded on the right."""
     return 820, d_shape(820, CAP, S * 1.08, CAP * 0.33, "half stem")
 
 
-@glyph("D", "3 dot")
-def D3():
-    return 820, d_shape(820, CAP, S * 1.08, CAP * 0.33, "dot")
+@glyph("d")
+def d():
+    return 640, d_shape(640, XH, S * 1.0, XH * 0.33, "half stem")
+
+
+# ---- E ----
+def e_shape(w, h, s, ro, variant=""):
+    """E: built on the C (rounded on the left, straight arms), with a slightly shorter middle bar."""
+    mid = h / 2
+    hs = s * 0.88
+    if variant == "bars":                            # three bars and no stem
+        g = unary_union([bar(0, 0, w, s), bar(0, mid - hs / 2, w * 0.86, mid + hs / 2), bar(0, h - s, w, h)])
+        return g
+    g = c_shape(w, h, s, ro).union(bar(s - 1, mid - hs / 2, w * 0.86, mid + hs / 2))
+    if variant == "half stem":                       # like B and D: the stem stops at the middle bar,
+        low = rbox(0, 0, w, mid + hs / 2, bl=ro * 0.8).difference(   # the top bar floats free
+            rbox(s, s, w + 10, mid - hs / 2, bl=R_IN))
+        low = low.difference(box(w * 0.86, mid - hs / 2 - 1, w + 11, mid + hs / 2 + 1))
+        return unary_union([low, bar(0, h - s, w, h)])
+    return g
+
+
+@glyph("E", "1 on the C")
+def E1():
+    return 760, e_shape(760, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("E", "2 half stem")
+def E2():
+    return 760, e_shape(760, CAP, S * 1.08, CAP * 0.3, "half stem")
+
+
+@glyph("E", "3 bars")
+def E3():
+    return 760, e_shape(760, CAP, S * 1.08, CAP * 0.3, "bars")
