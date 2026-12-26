@@ -116,7 +116,7 @@ def rbox(x0, y0, x1, y1, tl=0, tr=0, br=0, bl=0):
 
 def b_shape(w, h, s, rb, ri):
     """B: a square-backed stem and two stacked bowls, each rounded on the right (radius rb), meeting
-    in a waist. The middle bar is broken in the centre by a round dot, as in the A."""
+    in a waist. The middle bar is a little shorter: it stops just short of the stem."""
     mid = h / 2
     hs = s * 0.88                                    # middle bar
     top = rbox(0, mid - hs / 2, w, h, tr=rb, br=rb)
@@ -124,12 +124,9 @@ def b_shape(w, h, s, rb, ri):
     top_c = rbox(s, mid + hs / 2, w - s, h - s, tr=ri, br=ri)
     bot_c = rbox(s, s, w - s, mid - hs / 2, tr=ri, br=ri)
     g = unary_union([top, bot]).difference(top_c).difference(bot_c)
-    # break the middle bar and put the dot in the break
-    d = hs                                           # dot as tall as the bar, so it reads as a bead in it
-    cx = (s + (w - s)) / 2
-    gap = d / 2 + s * 0.22
-    g = g.difference(box(cx - gap, mid - hs / 2 - 1, cx + gap, mid + hs / 2 + 1))
-    return g.union(Point(cx, mid).buffer(d / 2, quad_segs=32))
+    # shorten the middle bar: it stops a little short of the stem
+    gap = s * 0.38
+    return g.difference(box(s - 1, mid - hs / 2 - 1, s + gap, mid + hs / 2 + 1))
 
 
 @glyph("B")
