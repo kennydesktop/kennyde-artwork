@@ -115,8 +115,8 @@ def rbox(x0, y0, x1, y1, tl=0, tr=0, br=0, bl=0):
 
 
 def b_shape(w, h, s, rb, ri):
-    """B: a square-backed stem and two stacked bowls, each rounded on the right (radius rb), meeting
-    in a waist. The middle bar is a little shorter: it stops just short of the stem."""
+    """B: two stacked bowls, each rounded on the right (radius rb), meeting in a waist, with no back
+    stem (open on the left). The middle bar is a little shorter than the top and bottom bars."""
     mid = h / 2
     hs = s * 0.88                                    # middle bar
     top = rbox(0, mid - hs / 2, w, h, tr=rb, br=rb)
@@ -124,9 +124,11 @@ def b_shape(w, h, s, rb, ri):
     top_c = rbox(s, mid + hs / 2, w - s, h - s, tr=ri, br=ri)
     bot_c = rbox(s, s, w - s, mid - hs / 2, tr=ri, br=ri)
     g = unary_union([top, bot]).difference(top_c).difference(bot_c)
-    # shorten the middle bar: it stops a little short of the stem
+    # no back stem: open on the left between the top and bottom bars
+    g = g.difference(box(-1, s, s + 1, h - s))
+    # and the middle bar is a little shorter than the top and bottom bars
     gap = s * 0.38
-    return g.difference(box(s - 1, mid - hs / 2 - 1, s + gap, mid + hs / 2 + 1))
+    return g.difference(box(-1, mid - hs / 2 - 1, s + gap, mid + hs / 2 + 1))
 
 
 @glyph("B")
