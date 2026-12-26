@@ -265,16 +265,41 @@ def g_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("G", "1 bar")
-def G1():
+@glyph("G")
+def G():
+    """G: the C with its bottom arm turning up the right side to the middle and a bar reaching in."""
     return 820, g_shape(820, CAP, S * 1.08, CAP * 0.3, "bar")
 
 
-@glyph("G", "2 floating bar")
-def G2():
-    return 820, g_shape(820, CAP, S * 1.08, CAP * 0.3, "floating bar")
+@glyph("g")
+def g():
+    return 640, g_shape(640, XH, S * 1.0, XH * 0.3, "bar")
 
 
-@glyph("G", "3 dot")
-def G3():
-    return 820, g_shape(820, CAP, S * 1.08, CAP * 0.3, "dot")
+# ---- H ----
+def h_shape(w, h, s, variant=""):
+    mid = h / 2
+    hs = s * 0.88
+    left, right = bar(0, 0, s, h), bar(w - s, 0, w, h)
+    cross = bar(0, mid - hs / 2, w, mid + hs / 2)
+    if variant == "half stem":                       # like B, D, E: the left stem stops at the bar
+        left = bar(0, 0, s, mid + hs / 2)
+    elif variant == "floating bar":
+        gap = s * 0.38
+        cross = bar(s + gap, mid - hs / 2, w - s - gap, mid + hs / 2)
+    return unary_union([left, right, cross])
+
+
+@glyph("H", "1 classic")
+def H1():
+    return 800, h_shape(800, CAP, S * 1.08)
+
+
+@glyph("H", "2 half stem")
+def H2():
+    return 800, h_shape(800, CAP, S * 1.08, "half stem")
+
+
+@glyph("H", "3 floating bar")
+def H3():
+    return 800, h_shape(800, CAP, S * 1.08, "floating bar")
