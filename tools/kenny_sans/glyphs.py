@@ -1,12 +1,13 @@
 """KennyDE display font (working name "Kenny Sans"), drawn letter by letter.
 
-Wide, squared, geometric capitals with rounded-rectangle curves, plus a real lowercase.
+Wide, squared, geometric capitals with rounded-rectangle curves. The lowercase is the capitals
+drawn again at x-height (small capitals), every letter.
 Every letter is our own drawing built from the rules below (Punoer is only a visual reference
 for the general feel; none of its outlines are used).
 
 Each glyph function returns (advance width, shapely geometry) in font units.
 """
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 # ---- the rules ----
@@ -78,8 +79,8 @@ def a_shape(w, h, s, apex, bar_y, bar_s, dot=False):
     legs = clip(legs, 0, h)
     top = bar(xc - apex / 2 - s * 0.2, h - s * 0.95, xc + apex / 2 + s * 0.2, h).intersection(legs.convex_hull)
     if dot:                                          # a square dot in the counter instead of a crossbar
-        d = s * 0.95
-        cross = rrect(xc - d / 2, bar_y, xc + d / 2, bar_y + d, R_IN)
+        d = s * 0.95                                 # a perfectly round dot
+        cross = Point(xc, bar_y + d / 2).buffer(d / 2, quad_segs=32)
     else:
         cross = bar(0, bar_y, w, bar_y + bar_s).intersection(legs.convex_hull)
     return clip(unary_union([legs, top, cross]), 0, h)
@@ -92,16 +93,7 @@ def A():
     return w, a_shape(w, CAP, S * 1.12, apex=S * 0.85, bar_y=CAP * 0.2, bar_s=0, dot=True)
 
 
-@glyph("a", "single-storey")
-def a_one():
-    """Geometric single-storey a: a rounded bowl and a straight right stem."""
-    w = 640
-    bowl = rring(0, 0, w, XH, s=S, ro=R_OUT * 0.85, ri=R_IN)
-    stem = bar(w - S, 0, w, XH)
-    return w, unary_union([bowl, stem])
-
-
-@glyph("a", "small-cap")
+@glyph("a")
 def a_smallcap():
     """The capital A drawn at x-height, dot included."""
     w = 760
