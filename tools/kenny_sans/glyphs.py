@@ -146,30 +146,48 @@ def b():
 
 
 # ---- C ----
-def c_shape(w, h, s, ro, variant=""):
-    """C: the rounded-rectangle O opened in the middle of its right side; the arms wrap round the
-    corners and end square."""
-    g = rring(0, 0, w, h, s=s, ro=ro, ri=R_IN)
-    o = h * 0.17                                     # half the height of the opening
-    g = g.difference(box(w - s - 2, h / 2 - o, w + 1, h / 2 + o))
-    if variant == "dot":                             # a round dot sits in the opening
+def c_shape(w, h, s, ro):
+    """C: rounded on the left like the O; the top and bottom arms run straight out to the right and
+    end square (no curve down at the ends)."""
+    outer = rbox(0, 0, w, h, tl=ro, bl=ro)
+    inner = rbox(s, s, w + 10, h - s, tl=R_IN, bl=R_IN)
+    return outer.difference(inner)
+
+
+@glyph("C")
+def C():
+    return 800, c_shape(800, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("c")
+def c():
+    return 620, c_shape(620, XH, S * 1.0, XH * 0.3)
+
+
+# ---- D ----
+def d_shape(w, h, s, ro, variant=""):
+    """D: a square back and a bowl rounded on the right."""
+    outer = rbox(0, 0, w, h, tr=ro, br=ro)
+    inner = rbox(s, s, w - s, h - s, tr=R_IN * 1.6, br=R_IN * 1.6)
+    g = outer.difference(inner)
+    if variant == "half stem":                       # like the B: the stem stops halfway up
+        g = g.difference(box(-1, h / 2 + s * 0.44, s + 1, h - s))
+    elif variant == "dot":
         d = s * 0.95
-        g = g.union(Point(w - s * 0.5, h / 2).buffer(d / 2, quad_segs=32))
-    elif variant == "short arm":                     # the lower arm stops short (echoes B's half stem)
-        g = g.difference(box(w * 0.62, -1, w + 1, h / 2 - o + 1))
+        g = g.union(Point(w * 0.5, h / 2).buffer(d / 2, quad_segs=32))
     return g
 
 
-@glyph("C", "1 classic")
-def C1():
-    return 820, c_shape(820, CAP, S * 1.08, CAP * 0.3)
+@glyph("D", "1 classic")
+def D1():
+    return 820, d_shape(820, CAP, S * 1.08, CAP * 0.33)
 
 
-@glyph("C", "2 dot")
-def C2():
-    return 820, c_shape(820, CAP, S * 1.08, CAP * 0.3, "dot")
+@glyph("D", "2 half stem")
+def D2():
+    return 820, d_shape(820, CAP, S * 1.08, CAP * 0.33, "half stem")
 
 
-@glyph("C", "3 short arm")
-def C3():
-    return 820, c_shape(820, CAP, S * 1.08, CAP * 0.3, "short arm")
+@glyph("D", "3 dot")
+def D3():
+    return 820, d_shape(820, CAP, S * 1.08, CAP * 0.33, "dot")
