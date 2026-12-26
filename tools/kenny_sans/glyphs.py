@@ -625,19 +625,14 @@ def u_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("U", "1 classic")
-def U1():
+@glyph("U")
+def U():
     return 800, u_shape(800, CAP, S * 1.08, CAP * 0.3)
 
 
-@glyph("U", "2 one corner")
-def U2():
-    return 800, u_shape(800, CAP, S * 1.08, CAP * 0.3, "one corner")
-
-
-@glyph("U", "3 half stem")
-def U3():
-    return 800, u_shape(800, CAP, S * 1.08, CAP * 0.3, "half stem")
+@glyph("u")
+def u():
+    return 640, u_shape(640, XH, S * 1.0, XH * 0.3)
 
 
 # ---- V ----
@@ -652,11 +647,62 @@ def v_shape(w, h, s, variant=""):
     return g
 
 
-@glyph("V", "1 classic")
-def V1():
+@glyph("V")
+def V():
     return 980, v_shape(980, CAP, S * 1.12)
 
 
-@glyph("V", "2 split")
-def V2():
-    return 980, v_shape(980, CAP, S * 1.12, "split")
+@glyph("v")
+def v():
+    return 760, v_shape(760, XH, S * 1.08)
+
+
+# ---- W ----
+def w_shape(w, h, s, variant=""):
+    from shapely import affinity
+    if variant == "double V":                        # two Vs side by side
+        half = w * 0.56
+        v1 = v_shape(half, h, s)
+        v2 = affinity.translate(v_shape(half, h, s), w - half, 0)
+        return unary_union([v1, v2])
+    g = affinity.scale(m_shape(w, h, s, "floating V" if variant == "floating" else ""), 1, -1, origin=(w / 2, h / 2))
+    return g
+
+
+@glyph("W", "1 upside-down M")
+def W1():
+    return 1000, w_shape(1000, CAP, S * 1.08)
+
+
+@glyph("W", "2 double V")
+def W2():
+    return 1180, w_shape(1180, CAP, S * 1.08, "double V")
+
+
+@glyph("W", "3 floating middle")
+def W3():
+    return 1000, w_shape(1000, CAP, S * 1.08, "floating")
+
+
+# ---- X ----
+def x_shape(w, h, s, variant=""):
+    ext = h * 0.3
+    k = w / h
+    d1 = stroke((-ext * k, -ext), (w + ext * k, h + ext), s * 1.05)
+    d2 = stroke((-ext * k, h + ext), (w + ext * k, -ext), s * 1.05)
+    g = clip(unary_union([d1, d2])).intersection(box(0, -1, w, h + 1))
+    if variant == "dot":                             # the crossing opens round a dot
+        r = s * 1.15
+        g = g.difference(Point(w / 2, h / 2).buffer(r, quad_segs=32))
+        g = g.union(Point(w / 2, h / 2).buffer(s * 0.5, quad_segs=32))
+    return g
+
+
+@glyph("X", "1 classic")
+def X1():
+    return 860, x_shape(860, CAP, S * 1.08)
+
+
+@glyph("X", "2 dot")
+def X2():
+    return 860, x_shape(860, CAP, S * 1.08, "dot")
