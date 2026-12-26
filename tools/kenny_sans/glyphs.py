@@ -764,3 +764,180 @@ def Z():
 def z():
     # at x-height there is little room between the bars: smaller gaps and a slightly lighter diagonal
     return 640, z_shape(640, XH, S * 1.0, gap_k=0.24, diag_k=0.8)
+
+
+# ================= figures =================
+FW = 680                 # figure width
+FS = S * 1.08            # figure stroke
+FR = CAP * 0.3           # big outer radius
+
+
+@glyph("0", "1 dot")
+def zero_dot():
+    """0: a narrower O with a round dot in the middle (so it never reads as O)."""
+    w = 620
+    return w, o_shape(w, CAP, FS, FR, "dot")
+
+
+@glyph("0", "2 slash")
+def zero_slash():
+    w = 620
+    g = o_shape(w, CAP, FS, FR)
+    sl = stroke((w * 0.32, CAP * 0.3), (w * 0.68, CAP * 0.7), FS * 0.8)
+    return w, g.union(sl)
+
+
+def _one(w, h, s, variant):
+    xs = w - s                                       # the stem stands on the right
+    g = bar(xs, 0, w, h)
+    if variant == "flag":                            # a short flag to the left at the top
+        g = g.union(bar(xs - s * 1.6, h - s, xs, h))
+    elif variant == "floating flag":
+        gap = s * 0.42
+        g = g.union(bar(xs - gap - s * 1.4, h - s, xs - gap, h))
+    elif variant == "slanted flag":
+        g = g.union(Polygon([(xs, h), (xs, h - s * 1.2), (xs - s * 1.5, h - s * 2.4), (xs - s * 1.5, h - s * 1.2)]))
+    return g
+
+
+@glyph("1", "1 flag")
+def one_flag():
+    return 420, _one(420, CAP, FS, "flag")
+
+
+@glyph("1", "2 floating flag")
+def one_float():
+    return 440, _one(440, CAP, FS, "floating flag")
+
+
+@glyph("1", "3 slanted flag")
+def one_slant():
+    return 420, _one(420, CAP, FS, "slanted flag")
+
+
+@glyph("2")
+def two():
+    """2: a top bowl rounded on the right, a middle bar, then down the left to a bottom bar."""
+    w, h, s = FW, CAP, FS
+    hs = s * 0.88
+    mid = h / 2
+    top = rbox(0, mid - hs / 2, w, h, tr=FR).difference(rbox(-10, mid + hs / 2, w - s, h - s, tr=R_IN))
+    bot = rbox(0, 0, w, mid + hs / 2).difference(rbox(s, s, w + 10, mid - hs / 2, tl=R_IN))
+    g = unary_union([top, bot])
+    return w, round_corner(g, 0, mid + hs / 2, (mid + hs / 2) * 0.42, 1, -1)   # round where it turns down
+
+
+@glyph("3")
+def three():
+    """3: two bowls rounded on the right, open on the left, with a shorter middle bar
+    (no stem at all, which keeps it apart from our B)."""
+    w, h, s = FW, CAP, FS
+    g, mid, hs = _b_base(w, h, s, CAP * 0.36, stem=False)
+    return w, g.difference(box(-1, mid - hs / 2 - 1, w * 0.3, mid + hs / 2 + 1))
+
+
+def _four(w, h, s, variant):
+    hs = s * 0.88
+    yb = h * 0.36                                    # the crossbar
+    xs = w - s * 1.9                                 # the upright
+    g = unary_union([bar(0, yb, w, yb + hs), bar(xs, 0, xs + s, h)])
+    if variant == "open":                            # left arm comes down to the bar
+        g = g.union(bar(0, yb, s, h))
+    elif variant == "floating":                      # the left arm floats above the bar
+        g = g.union(bar(0, yb + hs + s * 0.42, s, h))
+    elif variant == "diagonal":
+        d = stroke((xs + s * 0.5 + (xs) * 0.25, h + h * 0.25), (s * 0.5 - xs * 0.25, yb - (h - yb) * 0.25), s * 1.02)
+        g = g.union(d.intersection(box(0, yb, xs + s, h)))
+    return g
+
+
+@glyph("4", "1 open")
+def four_open():
+    return FW, _four(FW, CAP, FS, "open")
+
+
+@glyph("4", "2 floating arm")
+def four_float():
+    return FW, _four(FW, CAP, FS, "floating")
+
+
+@glyph("4", "3 diagonal")
+def four_diag():
+    return FW, _four(FW, CAP, FS, "diagonal")
+
+
+@glyph("5")
+def five():
+    """5: top bar, down the left to the middle, then a bowl rounded on the right."""
+    w, h, s = FW, CAP, FS
+    hs = s * 0.88
+    mid = h / 2
+    top = bar(0, h - s, w, h).union(bar(0, mid - hs / 2, s, h))
+    bowl = rbox(0, 0, w, mid + hs / 2, tr=(mid + hs / 2) * 0.42, br=FR).difference(
+        rbox(-10, s, w - s, mid - hs / 2, tr=R_IN, br=R_IN))
+    return w, unary_union([top, bowl])
+
+
+@glyph("6")
+def six():
+    """6: the C's rounded top-left with a closed lower bowl."""
+    w, h, s = FW, CAP, FS
+    hs = s * 0.88
+    mid = h / 2
+    outer = c_shape(w, h, s, FR)
+    bowl = rbox(0, 0, w, mid + hs / 2, br=FR * 0.8, tr=(mid + hs / 2) * 0.42).difference(
+        rbox(s, s, w - s, mid - hs / 2, br=R_IN, tr=R_IN))
+    return w, unary_union([outer, bowl])
+
+
+def _seven(w, h, s, variant):
+    top = bar(0, h - s, w, h)
+    if variant == "straight":                        # straight down the right side
+        return unary_union([top, bar(w - s, 0, w, h)])
+    if variant == "floating":                        # a diagonal that floats under the bar
+        import math
+        y1 = h - s - s * 0.42
+        aw = s * 1.6
+        return unary_union([top, Polygon([(w * 0.2, 0), (w * 0.2 + aw, 0), (w, y1), (w - aw, y1)])])
+    import math
+    aw = s * 1.5
+    return unary_union([top, Polygon([(w * 0.2, 0), (w * 0.2 + aw, 0), (w, h - s), (w - aw, h - s)])])
+
+
+@glyph("7", "1 diagonal")
+def seven_diag():
+    return FW, _seven(FW, CAP, FS, "diagonal")
+
+
+@glyph("7", "2 straight")
+def seven_straight():
+    return FW, _seven(FW, CAP, FS, "straight")
+
+
+@glyph("7", "3 floating")
+def seven_float():
+    return FW, _seven(FW, CAP, FS, "floating")
+
+
+@glyph("8")
+def eight():
+    """8: two stacked bowls rounded on both sides, meeting in a waist."""
+    w, h, s = FW, CAP, FS
+    hs = s * 0.88
+    mid = h / 2
+    rb = (mid + hs / 2) * 0.48
+    top = rbox(0, mid - hs / 2, w, h, tl=rb, tr=rb)
+    bot = rbox(0, 0, w, mid + hs / 2, bl=rb, br=rb)
+    ri = (mid - s - hs / 2) / 2
+    g = unary_union([top, bot])
+    g = g.difference(rbox(s, mid + hs / 2, w - s, h - s, tl=ri, tr=ri, bl=ri, br=ri))
+    g = g.difference(rbox(s, s, w - s, mid - hs / 2, tl=ri, tr=ri, bl=ri, br=ri))
+    return w, g
+
+
+@glyph("9")
+def nine():
+    """9: the 6 turned upside down."""
+    from shapely import affinity
+    w, g = six()
+    return w, affinity.rotate(g, 180, origin=(w / 2, CAP / 2))
