@@ -98,3 +98,43 @@ def a_smallcap():
     """The capital A drawn at x-height, dot included."""
     w = 760
     return w, a_shape(w, XH, S * 1.08, apex=S * 0.8, bar_y=XH * 0.16, bar_s=0, dot=True)
+
+
+def rbox(x0, y0, x1, y1, tl=0, tr=0, br=0, bl=0):
+    """Rectangle with its own radius on each corner (0 = sharp)."""
+    g = box(x0, y0, x1, y1)
+    for r, (cx, cy), (sx, sy) in ((tl, (x0, y1), (1, -1)), (tr, (x1, y1), (-1, -1)),
+                                  (br, (x1, y0), (-1, 1)), (bl, (x0, y0), (1, 1))):
+        r = min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+        if r <= 0:
+            continue
+        sq = box(min(cx, cx + sx * r), min(cy, cy + sy * r), max(cx, cx + sx * r), max(cy, cy + sy * r))
+        circ = Point(cx + sx * r, cy + sy * r).buffer(r, quad_segs=24)
+        g = g.difference(sq).union(circ.intersection(sq))
+    return g
+
+
+def b_shape(w, h, s, rb, ri):
+    """B: a square-backed stem and two stacked bowls, each rounded on the right (radius rb), which
+    meet in a small waist; the counters keep rounded right ends (radius ri)."""
+    mid = h / 2
+    top = rbox(0, mid - s * 0.45, w, h, tr=rb, br=rb)
+    bot = rbox(0, 0, w, mid + s * 0.45, tr=rb, br=rb)
+    hs = s * 0.9                                     # the middle bar a touch lighter
+    top_c = rbox(s, mid + hs / 2, w - s, h - s, tr=ri, br=ri)
+    bot_c = rbox(s, s, w - s, mid - hs / 2, tr=ri, br=ri)
+    return unary_union([top, bot]).difference(top_c).difference(bot_c)
+
+
+@glyph("B")
+def B():
+    w = 880
+    ci = (CAP / 2 - S * 1.45) / 2                    # counter ends: half the counter height
+    return w, b_shape(w, CAP, S, rb=CAP * 0.27, ri=ci)
+
+
+@glyph("b")
+def b():
+    w = 680
+    ci = (XH / 2 - S * 1.45) / 2
+    return w, b_shape(w, XH, S, rb=XH * 0.27, ri=ci)
