@@ -1030,16 +1030,6 @@ def _exclam(w):
     return bar(w / 2 - PS / 2, D + gap, w / 2 + PS / 2, CAP).union(dot(w / 2, D / 2))
 
 
-@mark("?", 600)
-def _question(w):
-    h, s = CAP, PS
-    hs = s * 0.88
-    mid = h * 0.56
-    bowl = rbox(0, mid - hs / 2, w, h, tr=FR).difference(rbox(-10, mid + hs / 2, w - s, h - s, tr=R_IN))
-    stem = bar(w * 0.42 - s / 2, D + s * 0.42, w * 0.42 + s / 2, mid)
-    return unary_union([bowl, stem, dot(w * 0.42, D / 2)])
-
-
 @mark("'", 2 * PS)
 def _quote(w):
     return bar(w / 2 - PS / 2, CAP - PS * 1.7, w / 2 + PS / 2, CAP)
@@ -1180,38 +1170,12 @@ def _percent(w):
     return unary_union([a, b, sl])
 
 
-@mark("&", 820)
-def _amp(w):
-    """&: our 8 with its lower right opened, and a bar running out to the right."""
-    w8 = 640
-    g = _eight(w8, CAP, PS * 1.05, "waists")
-    g = g.difference(box(w8 - PS * 1.2, PS, w8 + 1, CAP / 2 - PS * 0.5))
-    return g.union(bar(w8 * 0.5, CAP / 2 - PS * 0.44, w, CAP / 2 + PS * 0.44))
-
-
-@mark("@", 940)
-def _at(w):
-    s = PS * 0.9
-    outer = rring(0, DESC * 0.5, w, CAP + 20, s=s, ro=FR, ri=R_IN)
-    outer = outer.difference(box(w * 0.62, DESC * 0.5 - 1, w + 1, DESC * 0.5 + s * 1.5))   # open bottom-right
-    inner = rring(w * 0.27, CAP * 0.2, w * 0.73, CAP * 0.72, s=s, ro=60, ri=R_IN)
-    tail = bar(w * 0.73 - s, CAP * 0.2 - s * 0.2, w * 0.86, CAP * 0.2 + s * 0.8)
-    return unary_union([outer, inner, tail])
-
-
 @mark("$", 760)
 def _dollar(w):
     gs = s_shape(w, CAP, PS * 1.05, CAP * 0.3, "round")
     stub = PS * 0.9
     return unary_union([gs, bar(w / 2 - stub / 2, CAP - 1, w / 2 + stub / 2, CAP + 110),
                         bar(w / 2 - stub / 2, -110, w / 2 + stub / 2, 1)])
-
-
-@mark("~", 640)
-def _tilde(w):
-    c = XH / 2
-    return unary_union([bar(0, c - PS * 0.9, w * 0.42, c), bar(w * 0.33, c - PS * 0.45, w * 0.67, c + PS * 0.45),
-                        bar(w * 0.58, c, w, c + PS * 0.9)])
 
 
 @mark("^", 560)
@@ -1229,3 +1193,121 @@ def _grave(w):
 @mark("\u2026", 6 * D * 0.75 + 2 * D * 0.5)
 def _ellipsis(w):
     return unary_union([dot(D / 2 + i * (w - D) / 2, D / 2) for i in range(3)])
+
+
+# ---- ?, &, ~, @ (options) ----
+def opt(ch, var, w):
+    def deco(fn):
+        GLYPHS[(ch, var)] = lambda: (w, fn(w))
+        return fn
+    return deco
+
+
+def _q(w, variant):
+    h, s = CAP, PS
+    hs = s * 0.88
+    mid = h * 0.50
+    gap = s * 0.42
+    sx = w * 0.46
+    if variant == "hook":                            # a rounded hook with a short left tip
+        top = rbox(0, mid - hs / 2, w, h, tl=FR, tr=FR).difference(rbox(s, mid + hs / 2, w - s, h - s, tl=R_IN, tr=R_IN))
+        top = top.difference(box(-1, mid - hs / 2 - 1, w - s - 1, h * 0.72))      # keep a short left tip
+        top = top.union(bar(sx - s / 2, mid - hs / 2, w - s / 2, mid + hs / 2))
+    elif variant == "floating":                      # the hook, with the stem floating under the bar
+        mid = h * 0.6
+        top = rbox(0, mid - hs / 2, w, h, tl=FR, tr=FR).difference(rbox(s, mid + hs / 2, w - s, h - s, tl=R_IN, tr=R_IN))
+        top = top.difference(box(-1, mid - hs / 2 - 1, w - s - 1, h * 0.72))
+        top = top.union(bar(sx - s / 2, mid - hs / 2, w - s / 2, mid + hs / 2))
+        stem = bar(sx - s / 2, D + gap, sx + s / 2, mid - hs / 2 - gap)
+        return unary_union([top, stem, dot(sx, D / 2)])
+    elif variant == "slanted":                       # round top, then a diagonal down into the stem
+        y1 = h * 0.64
+        top = rbox(0, y1, w, h, tl=FR * 0.7, tr=FR * 0.7).difference(rbox(s, y1 - 10, w - s, h - s, tl=R_IN, tr=R_IN))
+        top = top.difference(box(-1, y1 - 1, s + R_IN + 1, h - s))
+        diag = Polygon([(w - s, y1 + 1), (w, y1 + 1), (sx + s / 2, h * 0.36), (sx - s / 2, h * 0.36)])
+        stem = bar(sx - s / 2, D + gap, sx + s / 2, h * 0.36 + 1)
+        return unary_union([top, diag, stem, dot(sx, D / 2)])
+    stem = bar(sx - s / 2, D + gap, sx + s / 2, mid)
+    return unary_union([top, stem, dot(sx, D / 2)])
+
+
+for i, v in enumerate(["hook", "floating", "slanted"], 1):
+    opt("?", f"{i} {v}", 600)(lambda w, v=v: _q(w, v))
+
+
+def _amp2(w, variant):
+    s = PS * 1.02
+    h = CAP
+    if variant == "loop and leg":                    # small top loop, an open bottom loop, a leg kicking out
+        top = rring(w * 0.1, h * 0.56, w * 0.6, h, s=s, ro=90, ri=R_IN)
+        bw = w * 0.74
+        bot = rbox(0, 0, bw, h * 0.56 + s, tl=FR * 0.6, bl=FR * 0.8, br=FR * 0.5).difference(
+            rbox(s, s, bw - s, h * 0.56, tl=R_IN, bl=R_IN, br=R_IN))
+        bot = bot.difference(box(bw - s - 1, h * 0.26, bw + 1, h))
+        leg = stroke((w * 0.14, h * 0.6), (w - s * 0.55, s * 0.1), s).intersection(box(0, 0, w, h))
+        return unary_union([top, bot, leg])
+    if variant == "et":                              # the old "Et" form: a rounded E crossed by a t
+        ew = w * 0.62
+        e = rbox(0, 0, ew, h, tl=FR, bl=FR).difference(rbox(s, s, ew + 10, h - s, tl=R_IN, bl=R_IN))
+        e = e.union(bar(s / 2, h / 2 - s * 0.44, w, h / 2 + s * 0.44))
+        t = bar(w * 0.8 - s / 2, 0, w * 0.8 + s / 2, h * 0.74)
+        return unary_union([e, t])
+    if variant == "et floating":                     # the Et with the t floating clear of the E
+        ew = w * 0.56
+        gap = s * 0.42
+        e = rbox(0, 0, ew, h, tl=FR, bl=FR).difference(rbox(s, s, ew + 10, h - s, tl=R_IN, bl=R_IN))
+        e = e.union(bar(s / 2, h / 2 - s * 0.44, ew, h / 2 + s * 0.44))
+        tx = ew + gap + s / 2
+        t = unary_union([bar(tx - s / 2, 0, tx + s / 2, h * 0.74), bar(tx - s / 2, h / 2 - s * 0.44, w, h / 2 + s * 0.44)])
+        return unary_union([e, t])
+
+for i, v in enumerate(["loop and leg", "et", "et floating"], 1):
+    opt("&", f"{i} {v}", 760)(lambda w, v=v: _amp2(w, v))
+
+
+def _tilde2(w, variant):
+    import math
+    from shapely.geometry import LineString
+    c = XH / 2
+    a = PS * 0.75
+    if variant == "wave":
+        pts = [(x, c + a * math.sin((x / w) * 2 * math.pi + math.pi)) for x in [w * i / 60 for i in range(61)]]
+        return LineString(pts).buffer(PS * 0.44, cap_style=2, quad_segs=16).intersection(box(0, c - 3 * a, w, c + 3 * a))
+    if variant == "rounded steps":
+        r = PS * 0.9
+        low = rbox(0, c - a - PS * 0.44, w * 0.5 + PS * 0.44, c - a + PS * 0.44, br=PS * 0.44)
+        high = rbox(w * 0.5 - PS * 0.44, c + a - PS * 0.44, w, c + a + PS * 0.44, tl=PS * 0.44)
+        rise = bar(w * 0.5 - PS * 0.44, c - a, w * 0.5 + PS * 0.44, c + a)
+        return unary_union([low, high, rise]).buffer(-20).buffer(20)
+    if variant == "slanted":
+        k = PS * 0.44
+        return unary_union([bar(0, c - a - k, w * 0.36, c - a + k), bar(w * 0.64, c + a - k, w, c + a + k),
+                            Polygon([(w * 0.36, c - a - k), (w * 0.36 + PS, c - a - k), (w * 0.64, c + a + k), (w * 0.64 - PS, c + a + k)])])
+
+
+for i, v in enumerate(["wave", "rounded steps", "slanted"], 1):
+    opt("~", f"{i} {v}", 640)(lambda w, v=v: _tilde2(w, v))
+
+
+def _at2(w, variant):
+    s = PS * 0.9
+    lo, hi = DESC * 0.45, CAP + 20
+    outer = rring(0, lo, w, hi, s=s, ro=FR, ri=R_IN)
+    ix0, ix1, iy0, iy1 = w * 0.3, w - s, CAP * 0.18, CAP * 0.70
+    if variant == "square spiral":                   # the inner a sits on the outer right wall
+        inner = rbox(ix0, iy0, ix1, iy1, tl=70, bl=70).difference(rbox(ix0 + s, iy0 + s, ix1 - s, iy1 - s, tl=R_IN, bl=R_IN))
+        g = outer.difference(box(w * 0.72, lo - 1, w + 1, iy0))      # opening below the bowl
+        return unary_union([g, inner])
+    if variant == "a in ring":                       # our single-story a in a closed ring
+        inner = rbox(w * 0.27, CAP * 0.14, w * 0.73, CAP * 0.66, tl=60, bl=60).difference(
+            rbox(w * 0.27 + s, CAP * 0.14 + s, w * 0.73 - s, CAP * 0.66 - s, tl=R_IN, bl=R_IN))
+        return unary_union([outer, inner])
+    if variant == "floating a":                      # open ring, the a floats inside with its tail
+        g = outer.difference(box(w * 0.6, lo - 1, w + 1, lo + s + 1))
+        inner = rbox(w * 0.27, CAP * 0.14, w * 0.73, CAP * 0.66, tl=60, bl=60).difference(
+            rbox(w * 0.27 + s, CAP * 0.14 + s, w * 0.73 - s, CAP * 0.66 - s, tl=R_IN, bl=R_IN))
+        return unary_union([g, inner])
+
+
+for i, v in enumerate(["square spiral", "a in ring", "floating a"], 1):
+    opt("@", f"{i} {v}", 940)(lambda w, v=v: _at2(w, v))
