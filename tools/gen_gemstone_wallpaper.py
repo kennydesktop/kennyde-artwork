@@ -2,10 +2,12 @@
 """Kenny Gemstone wallpaper: the KennyDE logo and wordmark on dark glass.
 
 Everything is drawn in floating point and dithered once at the end, so the glow fades without
-bands. The glass is a few faint diagonal sheens, a fine frosted grain and darker edges. The
-bottom quarter (where the dock sits) fades to pure black.
+bands. The glass is a few faint diagonal sheens, a fine frosted grain and darker edges. It
+fades to pure black toward the bottom (the dock area), black from 7/8 of the way down.
 
-    python3 tools/gen_gemstone_wallpaper.py [WIDTHxHEIGHT] [out.jpg]
+    python3 tools/gen_gemstone_wallpaper.py [WIDTHxHEIGHT] [out.png]
+
+Saved as PNG on purpose: JPEG smears the dither and the glow's rings come back.
 """
 import os
 import sys
@@ -17,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 2560, 1600
 if len(sys.argv) > 1:
     W, H = (int(v) for v in sys.argv[1].lower().split("x"))
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "backgrounds", f"kennyde-gemstone-{W}x{H}.jpg")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "backgrounds", f"kennyde-gemstone-{W}x{H}.png")
 S = H / 1600                                   # everything below is laid out for 2560x1600
 rng = np.random.default_rng(1225)
 
@@ -34,15 +36,32 @@ def add(img, mask, rgb):
 
 
 # ---- base: deep blue-black, a touch lighter at the top ----
-t = np.clip(y / (1000 * S), 0, 1)[..., None]
-img = (np.array([8, 11, 19], np.float32) * (1 - t) + np.array([4, 5, 10], np.float32) * t)
+def to_lin(v):
+    v = np.asarray(v, np.float32) / 255
+    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
 
-# ---- the glow: wide, soft, blue at the heart with violet and teal at the sides ----
-r = np.hypot((x - cx) / (1.35 * S), (y - cy) / S)
-add(img, gauss(r, 430), (5, 11, 26))                              # broad blue
-add(img, gauss(r, 190), (5, 10, 24))                              # brighter heart
-add(img, gauss(np.hypot((x - cx - 150 * S) / (1.3 * S), (y - cy - 90 * S) / S), 300), (9, 3, 16))   # violet
-add(img, gauss(np.hypot((x - cx + 170 * S) / (1.3 * S), (y - cy + 70 * S) / S), 280), (1, 8, 11))    # teal
+
+def to_srgb(v):
+    v = np.clip(v, 0, 1)
+    return 255 * np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
+
+
+t = np.clip(y / (1000 * S), 0, 1)[..., None]
+t = t * t * (3 - 2 * t)
+lin = to_lin([8, 11, 19]) * (1 - t) + to_lin([4, 5, 10]) * t
+
+# ---- the glow: ONE smooth falloff (no stacked layers, so no rings), worked out in linear light.
+# Its colour turns slowly around the logo: teal to the upper left, violet to the lower right.
+r = np.hypot((x - cx) / (1.4 * S), (y - cy) / S)
+glow = (1 + (r / 240) ** 2) ** -1.15
+th = np.arctan2(y - cy, x - cx)
+violet = (0.5 + 0.5 * np.cos(th - np.deg2rad(35))) ** 2
+teal = (0.5 + 0.5 * np.cos(th - np.deg2rad(215))) ** 2
+col = (np.array([0.018, 0.045, 0.165], np.float32)
+       + violet[..., None] * np.array([0.030, -0.008, 0.020], np.float32)
+       + teal[..., None] * np.array([-0.008, 0.018, 0.000], np.float32))
+lin = lin + glow[..., None] * col
+img = to_srgb(lin).astype(np.float32)
 
 # ---- glass: diagonal sheens (one broad, two thin), lit from the upper left ----
 ang = np.deg2rad(-31)
@@ -64,7 +83,7 @@ g = (g + np.roll(g, 1, 0) + np.roll(g, 1, 1) + np.roll(g, -1, 0) + np.roll(g, -1
 img += (g * 0.9 * (0.4 + img.mean(2) / 40))[..., None]
 
 # ---- fade to pure black over the dock area (bottom quarter) ----
-f = np.clip((1200 * S - y) / (220 * S), 0, 1)
+f = np.clip((1400 * S - y) / (420 * S), 0, 1)
 f = f * f * (3 - 2 * f)
 img *= f[..., None]
 
@@ -86,6 +105,6 @@ paste(img, os.path.join(ROOT, "logo", "kennyde-wordmark.png"), S, cx - 190 * S, 
 # ---- dither once, then the dock area exactly black ----
 img += 1.25 * (rng.random((H, W, 3), np.float32) - rng.random((H, W, 3), np.float32))
 out = np.clip(np.round(img), 0, 255).astype(np.uint8)
-out[int(np.ceil(1200 * S)):] = 0
-Image.fromarray(out).save(OUT, quality=95, subsampling=0)
+out[int(np.ceil(1400 * S)):] = 0
+Image.fromarray(out).save(OUT, compress_level=9)
 print(OUT)

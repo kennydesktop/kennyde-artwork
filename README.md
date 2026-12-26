@@ -14,9 +14,9 @@ make install        # PREFIX=/usr by default; DESTDIR for packaging
 
 Arch: `packaging/arch/PKGBUILD`.
 
-The Kenny Gemstone wallpaper is drawn by `tools/gen_gemstone_wallpaper.py [WIDTHxHEIGHT]` from
+The Kenny Gemstone wallpaper (PNG, so the glow stays smooth) is drawn by `tools/gen_gemstone_wallpaper.py [WIDTHxHEIGHT]` from
 `logo/kennyde-logo.png` and `logo/kennyde-wordmark.png`: a smooth, dithered glow on dark glass, with
-the bottom quarter pure black for the dock.
+a long fade to pure black for the dock.
 
 ## License
 

@@ -11,7 +11,7 @@ install:
 	done
 	install -Dm644 slick-greeter/badges/kennyde.svg "$(DESTDIR)$(PREFIX)/share/slick-greeter/badges/kennyde.svg"
 	install -d "$(DESTDIR)$(PREFIX)/share/backgrounds/kennyde"
-	install -m644 backgrounds/*.jpg "$(DESTDIR)$(PREFIX)/share/backgrounds/kennyde/"
+	install -m644 backgrounds/*.jpg backgrounds/*.png "$(DESTDIR)$(PREFIX)/share/backgrounds/kennyde/"
 
 uninstall:
 	for s in $(ICON_SIZES); do rm -f "$(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$${s}/apps/kennyde.png"; done
