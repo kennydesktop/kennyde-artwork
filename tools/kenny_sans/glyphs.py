@@ -420,16 +420,41 @@ def m_shape(w, h, s, variant=""):
     return unary_union([left, right, v])
 
 
-@glyph("M", "1 classic")
-def M1():
+@glyph("M")
+def M():
+    """M: two upright stems with a V that reaches the baseline."""
     return 980, m_shape(980, CAP, S * 1.08)
 
 
-@glyph("M", "2 floating V")
-def M2():
-    return 980, m_shape(980, CAP, S * 1.08, "floating V")
+@glyph("m")
+def m():
+    return 780, m_shape(780, XH, S * 1.0)
 
 
-@glyph("M", "3 short V")
-def M3():
-    return 980, m_shape(980, CAP, S * 1.08, "short V")
+# ---- N ----
+def n_shape(w, h, s, variant=""):
+    """N: two upright stems joined by a diagonal from top-left to bottom-right."""
+    left, right = bar(0, 0, s, h), bar(w - s, 0, w, h)
+    ext = h * 0.3
+    dx = (w - s) / h
+    diag = stroke((s * 0.5 - dx * ext, h + ext), (w - s * 0.5 + dx * ext, -ext), s * 1.05)
+    gap = s * 0.42 if variant == "floating diagonal" else 0
+    diag = clip(diag).intersection(box(s + gap, -1, w - s - gap, h + 1))
+    if variant == "half stem":                       # like B, D, E: the left stem stops halfway up
+        left = bar(0, 0, s, h * 0.5)
+    return unary_union([left, right, diag])
+
+
+@glyph("N", "1 classic")
+def N1():
+    return 820, n_shape(820, CAP, S * 1.08)
+
+
+@glyph("N", "2 floating diagonal")
+def N2():
+    return 820, n_shape(820, CAP, S * 1.08, "floating diagonal")
+
+
+@glyph("N", "3 half stem")
+def N3():
+    return 820, n_shape(820, CAP, S * 1.08, "half stem")
