@@ -206,16 +206,44 @@ def e_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("E", "1 on the C")
-def E1():
-    return 760, e_shape(760, CAP, S * 1.08, CAP * 0.3)
-
-
-@glyph("E", "2 half stem")
-def E2():
+@glyph("E")
+def E():
+    """E: the stem stops at the middle bar and the top bar floats free (like B and D)."""
     return 760, e_shape(760, CAP, S * 1.08, CAP * 0.3, "half stem")
 
 
-@glyph("E", "3 bars")
-def E3():
-    return 760, e_shape(760, CAP, S * 1.08, CAP * 0.3, "bars")
+@glyph("e")
+def e():
+    return 600, e_shape(600, XH, S * 1.0, XH * 0.3, "half stem")
+
+
+# ---- F ----
+def f_shape(w, h, s, ro, variant=""):
+    mid = h / 2
+    hs = s * 0.88
+    top = bar(0, h - s, w, h)
+    midbar = bar(0, mid - hs / 2, w * 0.82, mid + hs / 2)
+    if variant == "classic":                         # on the C: rounded top-left, full stem
+        outer = rbox(0, 0, w, h, tl=ro)
+        g = outer.difference(rbox(s, -10, w + 10, h - s, tl=R_IN))
+        return g.union(midbar)
+    if variant == "half stem":                       # like E: stem from the baseline to the middle bar
+        return unary_union([top, midbar, bar(0, 0, s, mid + hs / 2)])
+    if variant == "floating top":                    # full stem, the top bar floats above it
+        gap = s * 0.42
+        return unary_union([top, midbar, bar(0, 0, s, h - s - gap)])
+
+
+@glyph("F", "1 classic")
+def F1():
+    return 740, f_shape(740, CAP, S * 1.08, CAP * 0.3, "classic")
+
+
+@glyph("F", "2 half stem")
+def F2():
+    return 740, f_shape(740, CAP, S * 1.08, CAP * 0.3, "half stem")
+
+
+@glyph("F", "3 floating top")
+def F3():
+    return 740, f_shape(740, CAP, S * 1.08, CAP * 0.3, "floating top")
