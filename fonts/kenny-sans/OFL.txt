@@ -1,0 +1,8 @@
+Copyright 2026 Jeff Peterson (KennyDE), with Reserved Font Name "Kenny Sans".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is at https://openfontlicense.org/open-font-license-official-text/
+
+In short: you may use, study, modify and redistribute the font, including bundled with
+software; you may not sell the font by itself; modified versions must not use the
+Reserved Font Name and must stay under the same license.

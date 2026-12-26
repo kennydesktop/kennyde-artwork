@@ -7,6 +7,7 @@ for the general feel; none of its outlines are used).
 
 Each glyph function returns (advance width, shapely geometry) in font units.
 """
+import os
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -16,7 +17,7 @@ CAP = 640          # capital height
 XH = 470           # x-height
 ASC = 700
 DESC = -180
-S = 124            # stroke (Regular)
+S = int(os.environ.get("KENNY_SANS_STROKE", 124))   # stroke (Regular 124, Bold 156)
 SB = 60            # side bearing
 R_OUT = 150        # outer radius of rounded corners
 R_IN = 26          # inner radius (counters stay nearly square)
@@ -1311,3 +1312,20 @@ def _at2(w, variant):
 
 for i, v in enumerate(["square spiral", "a in ring", "floating a"], 1):
     opt("@", f"{i} {v}", 940)(lambda w, v=v: _at2(w, v))
+
+
+# ---- picks: #1 for ? & ~ @ ----
+for _c in "?&~@":
+    GLYPHS[(_c, "")] = next(v for (c, var), v in sorted(GLYPHS.items()) if c == _c and var.startswith("1 "))
+
+
+def _brace(w):
+    lo, hi = DESC * 0.75, CAP + 50
+    c = (lo + hi) / 2
+    x = w * 0.42
+    g = rbox(x, lo, w, hi, tl=90, bl=90).difference(rbox(x + PS, lo + PS, w + 10, hi - PS, tl=R_IN, bl=R_IN))
+    return g.union(bar(0, c - PS / 2, x + 1, c + PS / 2))
+
+
+GLYPHS[("{", "")] = lambda: (340, _brace(340))
+GLYPHS[("}", "")] = lambda: (340, __import__("shapely").affinity.scale(_brace(340), -1, 1, origin=(170, 0)))
