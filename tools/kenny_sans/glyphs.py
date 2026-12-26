@@ -726,48 +726,41 @@ def y_shape(w, h, s, variant=""):
     return unary_union([arms, stem])
 
 
-@glyph("Y", "1 classic")
-def Y1():
-    return 900, y_shape(900, CAP, S * 1.08)
-
-
-@glyph("Y", "2 floating stem")
-def Y2():
+@glyph("Y")
+def Y():
+    """Y: the V sits on a flat base with the stem standing free underneath (like the T)."""
     return 900, y_shape(900, CAP, S * 1.08, "floating stem")
 
 
-@glyph("Y", "3 cup")
-def Y3():
-    return 820, y_shape(820, CAP, S * 1.08, "cup")
+@glyph("y")
+def y():
+    return 720, y_shape(720, XH, S * 1.0, "floating stem")
 
 
 # ---- Z ----
-def z_shape(w, h, s, variant=""):
+def z_shape(w, h, s, gap_k=0.42, diag_k=1.05):
+    """Z: top and bottom bars with a floating diagonal between them. The diagonal runs the full width,
+    so its points line up with the ends of the bars: bottom-left under the bar's left end, top-right
+    under the bar's right end."""
+    import math
     top, bot = bar(0, h - s, w, h), bar(0, 0, w, s)
-    ext = h * 0.3
-    k = w / h
-    diag = stroke((w - s * 0.5 + ext * k, h + ext), (s * 0.5 - ext * k, -ext), s * 1.1)
-    diag = clip(diag).intersection(box(0, -1, w, h + 1))
-    if variant == "floating diagonal":
-        gap = s * 0.42
-        diag = diag.intersection(box(-1, s + gap, w + 1, h - s - gap))
-    elif variant == "dot":
-        r = s * 1.1
-        diag = diag.difference(Point(w / 2, h / 2).buffer(r, quad_segs=32))
-        diag = diag.union(Point(w / 2, h / 2).buffer(s * 0.5, quad_segs=32))
+    gap = s * gap_k
+    y0, y1 = s + gap, h - s - gap
+    sa = s * diag_k
+    aw = sa
+    for _ in range(20):                              # horizontal width that gives a stroke of sa
+        theta = math.atan2(y1 - y0, w - aw)
+        aw = sa / math.sin(theta)
+    diag = Polygon([(0, y0), (aw, y0), (w, y1), (w - aw, y1)])
     return unary_union([top, bot, diag])
 
 
-@glyph("Z", "1 classic")
-def Z1():
+@glyph("Z")
+def Z():
     return 800, z_shape(800, CAP, S * 1.08)
 
 
-@glyph("Z", "2 floating diagonal")
-def Z2():
-    return 800, z_shape(800, CAP, S * 1.08, "floating diagonal")
-
-
-@glyph("Z", "3 dot")
-def Z3():
-    return 800, z_shape(800, CAP, S * 1.08, "dot")
+@glyph("z")
+def z():
+    # at x-height there is little room between the bars: smaller gaps and a slightly lighter diagonal
+    return 640, z_shape(640, XH, S * 1.0, gap_k=0.24, diag_k=0.8)
