@@ -75,7 +75,7 @@ def build(style, wclass):
     fb.setupNameTable({"familyName": FAMILY, "styleName": style,
                        "uniqueFontIdentifier": f"KennyDE:{ps}-{style}",
                        "fullName": f"{FAMILY} {style}", "psName": f"{ps}-{style}",
-                       "version": "Version 0.900", "manufacturer": "KennyDE",
+                       "version": "Version 1.000", "manufacturer": "KennyDE",
                        "licenseDescription": "SIL Open Font License 1.1",
                        "licenseInfoURL": "https://openfontlicense.org"})
     fb.setupOS2(sTypoAscender=G.ASC + 60, sTypoDescender=G.DESC - 40, sTypoLineGap=180,

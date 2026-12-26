@@ -1,4 +1,4 @@
-"""KennyDE display font (working name "Kenny Sans"), drawn letter by letter.
+"""Kenny Sans - the KennyDE display font, drawn letter by letter.
 
 Wide, squared, geometric capitals with rounded-rectangle curves. The lowercase is the capitals
 drawn again at x-height (small capitals), every letter.
