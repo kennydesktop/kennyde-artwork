@@ -63,7 +63,7 @@ def stroke(p0, p1, s=S):
     return LineString([p0, p1]).buffer(s / 2, cap_style="flat")
 
 
-def a_shape(w, h, s, apex, bar_y, bar_s):
+def a_shape(w, h, s, apex, bar_y, bar_s, dot=False):
     """Capital-A construction: two constant-width legs, a flat apex, a crossbar trimmed to the legs."""
     xc = w / 2
     ext = h * 0.25                                   # run the legs past the top and bottom, then trim
@@ -77,14 +77,19 @@ def a_shape(w, h, s, apex, bar_y, bar_s):
     ])
     legs = clip(legs, 0, h)
     top = bar(xc - apex / 2 - s * 0.2, h - s * 0.95, xc + apex / 2 + s * 0.2, h).intersection(legs.convex_hull)
-    cross = bar(0, bar_y, w, bar_y + bar_s).intersection(legs.convex_hull)
+    if dot:                                          # a square dot in the counter instead of a crossbar
+        d = s * 0.95
+        cross = rrect(xc - d / 2, bar_y, xc + d / 2, bar_y + d, R_IN)
+    else:
+        cross = bar(0, bar_y, w, bar_y + bar_s).intersection(legs.convex_hull)
     return clip(unary_union([legs, top, cross]), 0, h)
 
 
 @glyph("A")
 def A():
-    w = 900
-    return w, a_shape(w, CAP, S, apex=S * 1.2, bar_y=CAP * 0.2, bar_s=S * 0.86)
+    """Wide stance and a narrow flat top (the look Jeff picked), with a dot in place of the crossbar."""
+    w = 1000
+    return w, a_shape(w, CAP, S * 1.12, apex=S * 0.85, bar_y=CAP * 0.2, bar_s=0, dot=True)
 
 
 @glyph("a", "single-storey")
@@ -98,6 +103,6 @@ def a_one():
 
 @glyph("a", "small-cap")
 def a_smallcap():
-    """The capital A drawn at x-height, for an all-capitals feel in lowercase text."""
-    w = 700
-    return w, a_shape(w, XH, S, apex=S * 1.05, bar_y=XH * 0.18, bar_s=S * 0.8)
+    """The capital A drawn at x-height, dot included."""
+    w = 760
+    return w, a_shape(w, XH, S * 1.08, apex=S * 0.8, bar_y=XH * 0.16, bar_s=0, dot=True)
