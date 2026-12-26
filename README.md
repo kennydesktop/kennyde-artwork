@@ -22,3 +22,11 @@ a long fade to pure black for the dock.
 
 [CC BY-SA 4.0](LICENSE): share and adapt freely, with credit, under the same license.
 See [CREDITS](CREDITS). (The KennyDE code is GPL-3.0-or-later, in its own repo.)
+
+## Kenny Edge (font)
+
+`fonts/kenny-edge/` holds **Kenny Edge**, KennyDE's angular display typeface (Regular and Bold) for
+titles, window titles and special places: wide squared letters, a constant stroke and 45-degree cut
+corners. Every letter is generated from a few rules in `tools/gen_kenny_edge.py` (stroke, corner cut,
+cap and x-height), so changing a rule redraws the whole font. Installs to `/usr/share/fonts/kennyde/`.
+Licensed under the SIL Open Font License 1.1 (`fonts/kenny-edge/OFL.txt`). Specimen: `fonts/kenny-edge/specimen.png`.

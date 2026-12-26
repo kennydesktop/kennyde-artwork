@@ -2,10 +2,10 @@
 pkgname=kennyde-artwork
 pkgver=1.0.0
 pkgrel=1
-pkgdesc="KennyDE logo, icons, login badge and wallpapers"
+pkgdesc="KennyDE logo, icons, login badge, wallpapers and the Kenny Edge font"
 arch=('any')
 url="https://github.com/kennydesktop/kennyde-artwork"
-license=('CC-BY-SA-4.0')
+license=('CC-BY-SA-4.0' 'OFL-1.1')
 makedepends=('git')
 source=("kennyde-artwork::git+https://github.com/kennydesktop/kennyde-artwork.git#branch=main")
 sha256sums=('SKIP')
@@ -20,4 +20,5 @@ package() {
   make DESTDIR="$pkgdir" PREFIX=/usr install
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 CREDITS "$pkgdir/usr/share/licenses/$pkgname/CREDITS"
+  install -Dm644 fonts/kenny-edge/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/OFL-Kenny-Edge.txt"
 }
