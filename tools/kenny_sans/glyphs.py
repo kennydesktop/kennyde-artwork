@@ -313,19 +313,14 @@ def i_shape(h, s, variant=""):
     return w, bar(0, 0, s, h)
 
 
-@glyph("I", "1 plain")
-def I1():
+@glyph("I")
+def I():
     return i_shape(CAP, S * 1.08)
 
 
-@glyph("I", "2 split")
-def I2():
-    return i_shape(CAP, S * 1.08, "split")
-
-
-@glyph("I", "3 dot")
-def I3():
-    return i_shape(CAP, S * 1.08, "dot")
+@glyph("i")
+def i():
+    return i_shape(XH, S * 1.0)
 
 
 # ---- J ----
@@ -344,16 +339,62 @@ def j_shape(w, h, s, ro, variant=""):
     return unary_union([stem, hook])
 
 
-@glyph("J", "1 classic")
-def J1():
+@glyph("J")
+def J():
+    """J: a right stem whose hook turns up a little at the left, rounded like the C."""
     return 680, j_shape(680, CAP, S * 1.08, CAP * 0.3, "short hook")
 
 
-@glyph("J", "2 flat hook")
-def J2():
-    return 680, j_shape(680, CAP, S * 1.08, CAP * 0.3)
+@glyph("j")
+def j():
+    return 540, j_shape(540, XH, S * 1.0, XH * 0.3, "short hook")
 
 
-@glyph("J", "3 dot")
-def J3():
-    return 680, j_shape(680, CAP, S * 1.08, CAP * 0.3, "dot")
+# ---- K ----
+def k_shape(w, h, s, variant=""):
+    mid = h / 2
+    ext = h * 0.3
+    stem = bar(0, 0, s, h)
+    xj = s + (s * 0.42 if variant == "floating arms" else 0)      # where the arms meet the stem
+    sx = xj - s * 0.6                                # start left of the joint, then trim: a clean flat joint
+    up = stroke((sx, mid), (w + ext * 0.9, h + ext), s * 1.05)
+    dn = stroke((sx, mid), (w + ext * 0.9, -ext), s * 1.05)
+    arms = clip(unary_union([up, dn]), 0, h).intersection(box(xj, -1, w, h + 1))
+    if variant == "bar":                             # the arms spring from a short middle bar
+        arms = arms.union(bar(s, mid - s * 0.44, s + w * 0.22, mid + s * 0.44))
+    return unary_union([stem, arms])
+
+
+@glyph("K", "1 classic")
+def K1():
+    return 780, k_shape(780, CAP, S * 1.08)
+
+
+@glyph("K", "2 floating arms")
+def K2():
+    return 780, k_shape(780, CAP, S * 1.08, "floating arms")
+
+
+# ---- L ----
+def l_shape(w, h, s, ro, variant=""):
+    if variant == "rounded":                         # rounded at the bottom-left like the C and J
+        return rbox(0, 0, w, h, bl=ro).difference(rbox(s, s, w + 10, h + 10, bl=R_IN))
+    if variant == "floating foot":
+        gap = s * 0.42
+        return unary_union([bar(0, s + gap, s, h), bar(0, 0, w, s)])
+    return unary_union([bar(0, 0, s, h), bar(0, 0, w, s)])
+
+
+@glyph("L", "1 square")
+def L1():
+    return 660, l_shape(660, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("L", "2 rounded")
+def L2():
+    return 660, l_shape(660, CAP, S * 1.08, CAP * 0.3, "rounded")
+
+
+@glyph("L", "3 floating foot")
+def L3():
+    return 660, l_shape(660, CAP, S * 1.08, CAP * 0.3, "floating foot")
