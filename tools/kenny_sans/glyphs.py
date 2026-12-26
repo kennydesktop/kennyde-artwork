@@ -948,46 +948,284 @@ def _rot(g, w):
     return affinity.rotate(g, 180, origin=(w / 2, CAP / 2))
 
 
-@glyph("6", "1 tall back")
+@glyph("6")
 def six_stem():
     return FW, _six(FW, CAP, FS, "stem")
 
 
-@glyph("6", "2 floating arm")
 def six_float():
     return FW, _six(FW, CAP, FS, "floating arm")
 
 
-@glyph("6", "3 round")
 def six_round():
     return FW, _six(FW, CAP, FS, "round")
 
 
-@glyph("9", "1 tall back")
+@glyph("9")
 def nine_stem():
     return FW, _rot(_six(FW, CAP, FS, "stem"), FW)
 
 
-@glyph("9", "2 floating arm")
 def nine_float():
     return FW, _rot(_six(FW, CAP, FS, "floating arm"), FW)
 
 
-@glyph("9", "3 round")
 def nine_round():
     return FW, _rot(_six(FW, CAP, FS, "round"), FW)
 
 
-@glyph("8", "1 narrow top")
 def eight_narrow():
     return FW, _eight(FW, CAP, FS, "narrow top")
 
 
-@glyph("8", "2 waists")
+@glyph("8")
 def eight_waists():
     return FW, _eight(FW, CAP, FS, "waists")
 
 
-@glyph("8", "3 floating bar")
 def eight_float():
     return FW, _eight(FW, CAP, FS, "floating bar")
+
+
+# ================= punctuation and symbols =================
+PS = S * 1.0                                         # stroke for marks
+D = S * 1.05                                         # dot diameter
+
+
+def dot(cx, cy, d=D):
+    return Point(cx, cy).buffer(d / 2, quad_segs=32)
+
+
+def mark(ch, w):
+    def deco(fn):
+        GLYPHS[(ch, "")] = lambda: (w, fn(w))
+        return fn
+    return deco
+
+
+@mark(".", 2 * D * 0.75)
+def _period(w):
+    return dot(w / 2, D / 2)
+
+
+@mark(",", 2 * D * 0.75)
+def _comma(w):
+    tail = Polygon([(w / 2 + D * 0.15, D * 0.3), (w / 2 + D * 0.5, D * 0.3), (w / 2 - D * 0.25, -D * 1.05), (w / 2 - D * 0.6, -D * 1.05)])
+    return dot(w / 2, D / 2).union(tail)
+
+
+@mark(":", 2 * D * 0.75)
+def _colon(w):
+    return dot(w / 2, D / 2).union(dot(w / 2, XH - D / 2))
+
+
+@mark(";", 2 * D * 0.75)
+def _semicolon(w):
+    return _comma(w).union(dot(w / 2, XH - D / 2))
+
+
+@mark("!", 2 * D * 0.75)
+def _exclam(w):
+    gap = PS * 0.42                                  # the stem floats over the dot, like everything else
+    return bar(w / 2 - PS / 2, D + gap, w / 2 + PS / 2, CAP).union(dot(w / 2, D / 2))
+
+
+@mark("?", 600)
+def _question(w):
+    h, s = CAP, PS
+    hs = s * 0.88
+    mid = h * 0.56
+    bowl = rbox(0, mid - hs / 2, w, h, tr=FR).difference(rbox(-10, mid + hs / 2, w - s, h - s, tr=R_IN))
+    stem = bar(w * 0.42 - s / 2, D + s * 0.42, w * 0.42 + s / 2, mid)
+    return unary_union([bowl, stem, dot(w * 0.42, D / 2)])
+
+
+@mark("'", 2 * PS)
+def _quote(w):
+    return bar(w / 2 - PS / 2, CAP - PS * 1.7, w / 2 + PS / 2, CAP)
+
+
+@mark('"', 3.6 * PS)
+def _dquote(w):
+    return bar(PS * 0.5, CAP - PS * 1.7, PS * 1.5, CAP).union(bar(w - PS * 1.5, CAP - PS * 1.7, w - PS * 0.5, CAP))
+
+
+GLYPHS[("\u2019", "")] = GLYPHS[("'", "")]
+GLYPHS[("\u2018", "")] = GLYPHS[("'", "")]
+GLYPHS[("\u201c", "")] = GLYPHS[('"', "")]
+GLYPHS[("\u201d", "")] = GLYPHS[('"', "")]
+
+
+@mark("-", 440)
+def _hyphen(w):
+    return bar(0, XH / 2 - PS * 0.44, w, XH / 2 + PS * 0.44)
+
+
+@mark("\u2013", 640)
+def _endash(w):
+    return bar(0, XH / 2 - PS * 0.44, w, XH / 2 + PS * 0.44)
+
+
+@mark("\u2014", 1000)
+def _emdash(w):
+    return bar(0, XH / 2 - PS * 0.44, w, XH / 2 + PS * 0.44)
+
+
+@mark("_", 700)
+def _underscore(w):
+    return bar(0, -PS * 1.3, w, -PS * 0.4)
+
+
+def _paren(w, left=True):
+    lo, hi = DESC * 0.75, CAP + 50
+    r = FR * 0.9
+    g = rbox(0, lo, w, hi, tl=r, bl=r).difference(rbox(PS, lo + PS, w + 10, hi - PS, tl=R_IN, bl=R_IN))
+    if not left:
+        from shapely import affinity
+        g = affinity.scale(g, -1, 1, origin=(w / 2, 0))
+    return g
+
+
+@mark("(", 300)
+def _lparen(w):
+    return _paren(w)
+
+
+@mark(")", 300)
+def _rparen(w):
+    return _paren(w, False)
+
+
+@mark("[", 300)
+def _lbrack(w):
+    lo, hi = DESC * 0.75, CAP + 50
+    return box(0, lo, w, hi).difference(box(PS, lo + PS, w + 10, hi - PS))
+
+
+@mark("]", 300)
+def _rbrack(w):
+    lo, hi = DESC * 0.75, CAP + 50
+    return box(0, lo, w, hi).difference(box(-10, lo + PS, w - PS, hi - PS))
+
+
+@mark("/", 520)
+def _slash(w):
+    import math
+    lo, hi = DESC * 0.6, CAP + 30
+    aw = PS / math.sin(math.atan2(hi - lo, w - PS * 1.3))
+    return Polygon([(0, lo), (aw, lo), (w, hi), (w - aw, hi)])
+
+
+@mark("\\", 520)
+def _bslash(w):
+    from shapely import affinity
+    return affinity.scale(_slash(w), -1, 1, origin=(w / 2, 0))
+
+
+@mark("|", 2 * PS)
+def _bar(w):
+    return bar(w / 2 - PS / 2, DESC * 0.75, w / 2 + PS / 2, CAP + 50)
+
+
+@mark("+", 600)
+def _plus(w):
+    c = XH / 2
+    return bar(0, c - PS / 2, w, c + PS / 2).union(bar(w / 2 - PS / 2, c - w / 2, w / 2 + PS / 2, c + w / 2))
+
+
+@mark("=", 600)
+def _equal(w):
+    c = XH / 2
+    return bar(0, c + PS * 0.4, w, c + PS * 1.3).union(bar(0, c - PS * 1.3, w, c - PS * 0.4))
+
+
+@mark("<", 560)
+def _less(w):
+    c = XH / 2
+    up = stroke((PS * 0.2, c), (w + PS, c + w * 0.55 + PS * 0.6), PS)
+    dn = stroke((PS * 0.2, c), (w + PS, c - w * 0.55 - PS * 0.6), PS)
+    return unary_union([up, dn]).intersection(box(0, c - w * 0.6, w, c + w * 0.6))
+
+
+@mark(">", 560)
+def _greater(w):
+    from shapely import affinity
+    return affinity.scale(_less(w), -1, 1, origin=(w / 2, 0))
+
+
+@mark("*", 560)
+def _star(w):
+    c = CAP - w / 2
+    g = bar(w / 2 - PS / 2, c - w / 2, w / 2 + PS / 2, c + w / 2)
+    from shapely import affinity
+    return unary_union([g, affinity.rotate(g, 60, origin=(w / 2, c)), affinity.rotate(g, -60, origin=(w / 2, c))]).intersection(
+        box(0, c - w / 2, w, c + w / 2))
+
+
+@mark("#", 760)
+def _hash(w):
+    s = PS * 0.92
+    return unary_union([bar(w * 0.28 - s / 2, 0, w * 0.28 + s / 2, CAP), bar(w * 0.72 - s / 2, 0, w * 0.72 + s / 2, CAP),
+                        bar(0, CAP * 0.62 - s / 2, w, CAP * 0.62 + s / 2), bar(0, CAP * 0.3 - s / 2, w, CAP * 0.3 + s / 2)])
+
+
+@mark("%", 860)
+def _percent(w):
+    q = 300
+    a = rring(0, CAP - q, q, CAP, s=PS * 0.9, ro=q * 0.3, ri=R_IN)
+    b = rring(w - q, 0, w, q, s=PS * 0.9, ro=q * 0.3, ri=R_IN)
+    import math
+    aw = PS / math.sin(math.atan2(CAP, w - PS))
+    sl = Polygon([(w * 0.12, 0), (w * 0.12 + aw, 0), (w * 0.88, CAP), (w * 0.88 - aw, CAP)])
+    return unary_union([a, b, sl])
+
+
+@mark("&", 820)
+def _amp(w):
+    """&: our 8 with its lower right opened, and a bar running out to the right."""
+    w8 = 640
+    g = _eight(w8, CAP, PS * 1.05, "waists")
+    g = g.difference(box(w8 - PS * 1.2, PS, w8 + 1, CAP / 2 - PS * 0.5))
+    return g.union(bar(w8 * 0.5, CAP / 2 - PS * 0.44, w, CAP / 2 + PS * 0.44))
+
+
+@mark("@", 940)
+def _at(w):
+    s = PS * 0.9
+    outer = rring(0, DESC * 0.5, w, CAP + 20, s=s, ro=FR, ri=R_IN)
+    outer = outer.difference(box(w * 0.62, DESC * 0.5 - 1, w + 1, DESC * 0.5 + s * 1.5))   # open bottom-right
+    inner = rring(w * 0.27, CAP * 0.2, w * 0.73, CAP * 0.72, s=s, ro=60, ri=R_IN)
+    tail = bar(w * 0.73 - s, CAP * 0.2 - s * 0.2, w * 0.86, CAP * 0.2 + s * 0.8)
+    return unary_union([outer, inner, tail])
+
+
+@mark("$", 760)
+def _dollar(w):
+    gs = s_shape(w, CAP, PS * 1.05, CAP * 0.3, "round")
+    stub = PS * 0.9
+    return unary_union([gs, bar(w / 2 - stub / 2, CAP - 1, w / 2 + stub / 2, CAP + 110),
+                        bar(w / 2 - stub / 2, -110, w / 2 + stub / 2, 1)])
+
+
+@mark("~", 640)
+def _tilde(w):
+    c = XH / 2
+    return unary_union([bar(0, c - PS * 0.9, w * 0.42, c), bar(w * 0.33, c - PS * 0.45, w * 0.67, c + PS * 0.45),
+                        bar(w * 0.58, c, w, c + PS * 0.9)])
+
+
+@mark("^", 560)
+def _caret(w):
+    from shapely import affinity
+    v = v_shape(w, CAP * 0.42, PS)
+    return affinity.translate(affinity.scale(v, 1, -1, origin=(w / 2, CAP * 0.21)), 0, CAP * 0.58)
+
+
+@mark("`", 320)
+def _grave(w):
+    return Polygon([(0, CAP), (w * 0.55, CAP), (w, CAP - 160), (w * 0.45, CAP - 160)])
+
+
+@mark("\u2026", 6 * D * 0.75 + 2 * D * 0.5)
+def _ellipsis(w):
+    return unary_union([dot(D / 2 + i * (w - D) / 2, D / 2) for i in range(3)])
