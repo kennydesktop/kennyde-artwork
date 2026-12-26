@@ -669,19 +669,15 @@ def w_shape(w, h, s, variant=""):
     return g
 
 
-@glyph("W", "1 upside-down M")
-def W1():
-    return 1000, w_shape(1000, CAP, S * 1.08)
-
-
-@glyph("W", "2 double V")
-def W2():
+@glyph("W")
+def W():
+    """W: two of our Vs side by side."""
     return 1180, w_shape(1180, CAP, S * 1.08, "double V")
 
 
-@glyph("W", "3 floating middle")
-def W3():
-    return 1000, w_shape(1000, CAP, S * 1.08, "floating")
+@glyph("w")
+def w():
+    return 920, w_shape(920, XH, S * 1.04, "double V")
 
 
 # ---- X ----
@@ -698,11 +694,80 @@ def x_shape(w, h, s, variant=""):
     return g
 
 
-@glyph("X", "1 classic")
-def X1():
+@glyph("X")
+def X():
     return 860, x_shape(860, CAP, S * 1.08)
 
 
-@glyph("X", "2 dot")
-def X2():
-    return 860, x_shape(860, CAP, S * 1.08, "dot")
+@glyph("x")
+def x():
+    return 680, x_shape(680, XH, S * 1.0)
+
+
+# ---- Y ----
+def y_shape(w, h, s, variant=""):
+    from shapely import affinity
+    ym = h * 0.46                                    # where the arms meet the stem
+    if variant == "cup":                             # a U-shaped cup on a stem (echoes the U)
+        cup = u_shape(w, h - ym + s * 0.5, s, (h - ym) * 0.55)
+        cup = affinity.translate(cup, 0, ym - s * 0.5)
+        stem = bar(w / 2 - s / 2, 0, w / 2 + s / 2, ym + s * 0.5)
+        return unary_union([cup, stem])
+    import math
+    xm = w / 2
+    sa = s * 1.04
+    run = xm - s / 2                                 # each arm: from the top corner down to the stem
+    theta = math.atan2(h - ym, run)
+    aw = sa / math.sin(theta)                        # the arm's width measured across the top
+    yi = h - (xm - aw) * math.tan(theta)             # inner point of the V, parallel to the outside
+    arms = Polygon([(0, h), (aw, h), (xm, yi), (w - aw, h), (w, h), (xm + s / 2, ym), (xm - s / 2, ym)])
+    gap = s * 0.42 if variant == "floating stem" else 0
+    stem = bar(xm - s / 2, 0, xm + s / 2, ym - gap)
+    return unary_union([arms, stem])
+
+
+@glyph("Y", "1 classic")
+def Y1():
+    return 900, y_shape(900, CAP, S * 1.08)
+
+
+@glyph("Y", "2 floating stem")
+def Y2():
+    return 900, y_shape(900, CAP, S * 1.08, "floating stem")
+
+
+@glyph("Y", "3 cup")
+def Y3():
+    return 820, y_shape(820, CAP, S * 1.08, "cup")
+
+
+# ---- Z ----
+def z_shape(w, h, s, variant=""):
+    top, bot = bar(0, h - s, w, h), bar(0, 0, w, s)
+    ext = h * 0.3
+    k = w / h
+    diag = stroke((w - s * 0.5 + ext * k, h + ext), (s * 0.5 - ext * k, -ext), s * 1.1)
+    diag = clip(diag).intersection(box(0, -1, w, h + 1))
+    if variant == "floating diagonal":
+        gap = s * 0.42
+        diag = diag.intersection(box(-1, s + gap, w + 1, h - s - gap))
+    elif variant == "dot":
+        r = s * 1.1
+        diag = diag.difference(Point(w / 2, h / 2).buffer(r, quad_segs=32))
+        diag = diag.union(Point(w / 2, h / 2).buffer(s * 0.5, quad_segs=32))
+    return unary_union([top, bot, diag])
+
+
+@glyph("Z", "1 classic")
+def Z1():
+    return 800, z_shape(800, CAP, S * 1.08)
+
+
+@glyph("Z", "2 floating diagonal")
+def Z2():
+    return 800, z_shape(800, CAP, S * 1.08, "floating diagonal")
+
+
+@glyph("Z", "3 dot")
+def Z3():
+    return 800, z_shape(800, CAP, S * 1.08, "dot")
