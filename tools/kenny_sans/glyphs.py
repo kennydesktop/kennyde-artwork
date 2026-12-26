@@ -234,16 +234,47 @@ def f_shape(w, h, s, ro, variant=""):
         return unary_union([top, midbar, bar(0, 0, s, h - s - gap)])
 
 
-@glyph("F", "1 classic")
-def F1():
+@glyph("F")
+def F():
+    """F: rounded top-left like the C, a full stem, a slightly shorter middle bar."""
     return 740, f_shape(740, CAP, S * 1.08, CAP * 0.3, "classic")
 
 
-@glyph("F", "2 half stem")
-def F2():
-    return 740, f_shape(740, CAP, S * 1.08, CAP * 0.3, "half stem")
+@glyph("f")
+def f():
+    return 580, f_shape(580, XH, S * 1.0, XH * 0.3, "classic")
 
 
-@glyph("F", "3 floating top")
-def F3():
-    return 740, f_shape(740, CAP, S * 1.08, CAP * 0.3, "floating top")
+# ---- G ----
+def g_shape(w, h, s, ro, variant=""):
+    """G: the C (rounded left, straight arms) whose bottom arm turns up the right side to the middle,
+    with a bar reaching back in."""
+    mid = h / 2
+    hs = s * 0.88
+    g = c_shape(w, h, s, ro).union(bar(w - s, 0, w, mid + hs / 2))
+    xin = w * 0.52                                   # how far the inner bar reaches back
+    if variant == "bar":
+        g = g.union(bar(xin, mid - hs / 2, w, mid + hs / 2))
+    elif variant == "floating bar":
+        g = g.union(bar(xin, mid - hs / 2, w - s - s * 0.4, mid + hs / 2))
+        g = g.union(bar(w - s, mid - hs / 2, w, mid + hs / 2))
+    elif variant == "dot":
+        d = hs
+        g = g.union(Point(w * 0.6, mid).buffer(d / 2, quad_segs=32))
+        g = g.union(bar(w - s, mid - hs / 2, w, mid + hs / 2))
+    return g
+
+
+@glyph("G", "1 bar")
+def G1():
+    return 820, g_shape(820, CAP, S * 1.08, CAP * 0.3, "bar")
+
+
+@glyph("G", "2 floating bar")
+def G2():
+    return 820, g_shape(820, CAP, S * 1.08, CAP * 0.3, "floating bar")
+
+
+@glyph("G", "3 dot")
+def G3():
+    return 820, g_shape(820, CAP, S * 1.08, CAP * 0.3, "dot")
