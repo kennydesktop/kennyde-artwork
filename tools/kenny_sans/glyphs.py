@@ -586,14 +586,14 @@ def s_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("S", "1 round bowls")
-def S1():
+@glyph("S")
+def glyph_S():                                       # (not named S: that's the stroke width)
     return 800, s_shape(800, CAP, S * 1.08, CAP * 0.3, "round")
 
 
-@glyph("S", "2 sharp middle")
-def S2():
-    return 800, s_shape(800, CAP, S * 1.08, CAP * 0.3, "sharp middle")
+@glyph("s")
+def glyph_s():
+    return 640, s_shape(640, XH, S * 1.0, XH * 0.3, "round")
 
 
 # ---- T ----
@@ -603,11 +603,60 @@ def t_shape(w, h, s, variant=""):
     return unary_union([top, bar(w / 2 - s / 2, 0, w / 2 + s / 2, h - s - gap)])
 
 
-@glyph("T", "1 classic")
-def T1():
-    return 760, t_shape(760, CAP, S * 1.08)
-
-
-@glyph("T", "2 floating stem")
-def T2():
+@glyph("T")
+def T():
+    """T: the stem stands free under the top bar."""
     return 760, t_shape(760, CAP, S * 1.08, "floating stem")
+
+
+@glyph("t")
+def t():
+    return 600, t_shape(600, XH, S * 1.0, "floating stem")
+
+
+# ---- U ----
+def u_shape(w, h, s, ro, variant=""):
+    if variant == "one corner":                      # only the bottom-left rounds (like C, J)
+        g = rbox(0, 0, w, h, bl=ro).difference(rbox(s, s, w - s, h + 10, bl=R_IN))
+    else:
+        g = rbox(0, 0, w, h, bl=ro, br=ro).difference(rbox(s, s, w - s, h + 10, bl=R_IN, br=R_IN))
+    if variant == "half stem":                       # the right stem stops halfway up
+        g = g.difference(box(w - s - 1, h * 0.5, w + 1, h + 1))
+    return g
+
+
+@glyph("U", "1 classic")
+def U1():
+    return 800, u_shape(800, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("U", "2 one corner")
+def U2():
+    return 800, u_shape(800, CAP, S * 1.08, CAP * 0.3, "one corner")
+
+
+@glyph("U", "3 half stem")
+def U3():
+    return 800, u_shape(800, CAP, S * 1.08, CAP * 0.3, "half stem")
+
+
+# ---- V ----
+def v_shape(w, h, s, variant=""):
+    """V: the A turned upside down (wide, a narrow flat bottom), without the dot."""
+    g = a_shape(w, h, s, apex=s * 0.85, bar_y=0, bar_s=0)
+    g = g.difference(Point(-999, -999).buffer(1))
+    from shapely import affinity
+    g = affinity.scale(g, 1, -1, origin=(w / 2, h / 2))
+    if variant == "split":                           # a slit where the arms meet
+        g = g.difference(box(w / 2 - s * 0.2, -1, w / 2 + s * 0.2, h * 0.5))
+    return g
+
+
+@glyph("V", "1 classic")
+def V1():
+    return 980, v_shape(980, CAP, S * 1.12)
+
+
+@glyph("V", "2 split")
+def V2():
+    return 980, v_shape(980, CAP, S * 1.12, "split")
