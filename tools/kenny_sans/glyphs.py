@@ -466,19 +466,14 @@ def o_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("O", "1 classic")
-def O1():
+@glyph("O")
+def O():
     return 840, o_shape(840, CAP, S * 1.08, CAP * 0.3)
 
 
-@glyph("O", "2 dot")
-def O2():
-    return 840, o_shape(840, CAP, S * 1.08, CAP * 0.3, "dot")
-
-
-@glyph("O", "3 diagonal corners")
-def O3():
-    return 840, o_shape(840, CAP, S * 1.08, CAP * 0.3, "diagonal")
+@glyph("o")
+def o():
+    return 680, o_shape(680, XH, S * 1.0, XH * 0.3)
 
 
 # ---- P ----
@@ -498,16 +493,75 @@ def p_shape(w, h, s, rb, variant=""):
     return unary_union([bowl, stem])
 
 
-@glyph("P", "1 classic")
-def P1():
-    return 780, p_shape(780, CAP, S * 1.08, CAP * 0.3)
-
-
-@glyph("P", "2 open top")
-def P2():
+@glyph("P")
+def P():
+    """P: the bowl is open on the left like the top of the B; the stem rises to the bowl's bottom bar."""
     return 780, p_shape(780, CAP, S * 1.08, CAP * 0.3, "open top")
 
 
-@glyph("P", "3 floating bowl")
-def P3():
-    return 780, p_shape(780, CAP, S * 1.08, CAP * 0.3, "floating bowl")
+@glyph("p")
+def p():
+    return 620, p_shape(620, XH, S * 1.0, XH * 0.3, "open top")
+
+
+# ---- Q ----
+def q_shape(w, h, s, ro, variant=""):
+    g = o_shape(w, h, s, ro)
+    if variant == "tail":                            # a short diagonal tail through the bottom-right corner
+        t_ = stroke((w * 0.62, s * 1.6), (w + s * 0.55, -s * 0.75), s * 0.95)
+        g = g.union(t_.intersection(box(-1, -s * 0.6, w + s * 0.5, h)))
+    elif variant == "flat tail":                     # the bottom bar runs on past the right side
+        g = g.union(bar(w * 0.5, 0, w + s * 0.9, s))
+    elif variant == "dot tail":                      # a round dot just off the bottom-right corner
+        d = s * 0.95
+        g = g.union(Point(w + d * 0.15, -d * 0.15).buffer(d / 2, quad_segs=32))
+    return g
+
+
+@glyph("Q", "1 tail")
+def Q1():
+    return 840, q_shape(840, CAP, S * 1.08, CAP * 0.3, "tail")
+
+
+@glyph("Q", "2 flat tail")
+def Q2():
+    return 840, q_shape(840, CAP, S * 1.08, CAP * 0.3, "flat tail")
+
+
+@glyph("Q", "3 dot tail")
+def Q3():
+    return 840, q_shape(840, CAP, S * 1.08, CAP * 0.3, "dot tail")
+
+
+# ---- R ----
+def r_shape(w, h, s, rb, variant=""):
+    """R: the P (bowl open on the left) with a leg."""
+    g = p_shape(w, h, s, rb, "open top")
+    hs = s * 0.88
+    yb = h / 2 - hs / 2
+    if variant == "diagonal":
+        ext = h * 0.3
+        x0 = w * 0.42
+        leg_ = stroke((x0 - (w - s * 0.5 - x0) * 0.2, yb + hs + (yb + hs) * 0.2), (w - s * 0.5 + (w - s * 0.5 - x0) * 0.3, -(yb + hs) * 0.3), s * 1.05)
+        g = g.union(leg_.intersection(box(x0, 0, w, yb + hs)))
+    elif variant == "straight":                      # straight down from the right side of the bowl
+        g = g.union(bar(w - s, 0, w, yb + rb))         # runs up under the curve: no notch
+    elif variant == "floating leg":                  # a straight leg standing free under the bowl
+        gap = s * 0.42
+        g = g.union(bar(w - s, 0, w, yb - gap))
+    return g
+
+
+@glyph("R", "1 diagonal leg")
+def R1():
+    return 800, r_shape(800, CAP, S * 1.08, CAP * 0.3, "diagonal")
+
+
+@glyph("R", "2 straight leg")
+def R2():
+    return 800, r_shape(800, CAP, S * 1.08, CAP * 0.3, "straight")
+
+
+@glyph("R", "3 floating leg")
+def R3():
+    return 800, r_shape(800, CAP, S * 1.08, CAP * 0.3, "floating leg")
