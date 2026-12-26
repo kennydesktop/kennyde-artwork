@@ -6,7 +6,7 @@ The logo, icons, login badge and wallpapers of [KennyDE](https://github.com/kenn
 |---|---|
 | Logo icon, 16-512 px | `/usr/share/icons/hicolor/<size>/apps/kennyde.png` |
 | Login badge (Slick Greeter) | `/usr/share/slick-greeter/badges/kennyde.svg` |
-| Wallpapers (Denim is KennyDE's default) | `/usr/share/backgrounds/kennyde/` |
+| Wallpapers: Kenny Glow Denim (KennyDE's default), Kenny Glow, Kenny Gemstone | `/usr/share/backgrounds/kennyde/` |
 
 ```sh
 make install        # PREFIX=/usr by default; DESTDIR for packaging
