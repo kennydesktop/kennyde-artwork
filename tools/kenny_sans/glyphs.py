@@ -772,14 +772,13 @@ FS = S * 1.08            # figure stroke
 FR = CAP * 0.3           # big outer radius
 
 
-@glyph("0", "1 dot")
 def zero_dot():
     """0: a narrower O with a round dot in the middle (so it never reads as O)."""
     w = 620
     return w, o_shape(w, CAP, FS, FR, "dot")
 
 
-@glyph("0", "2 slash")
+@glyph("0")
 def zero_slash():
     w = 620
     g = o_shape(w, CAP, FS, FR)
@@ -800,17 +799,15 @@ def _one(w, h, s, variant):
     return g
 
 
-@glyph("1", "1 flag")
 def one_flag():
     return 420, _one(420, CAP, FS, "flag")
 
 
-@glyph("1", "2 floating flag")
+@glyph("1")
 def one_float():
     return 440, _one(440, CAP, FS, "floating flag")
 
 
-@glyph("1", "3 slanted flag")
 def one_slant():
     return 420, _one(420, CAP, FS, "slanted flag")
 
@@ -851,17 +848,15 @@ def _four(w, h, s, variant):
     return g
 
 
-@glyph("4", "1 open")
 def four_open():
     return FW, _four(FW, CAP, FS, "open")
 
 
-@glyph("4", "2 floating arm")
+@glyph("4")
 def four_float():
     return FW, _four(FW, CAP, FS, "floating")
 
 
-@glyph("4", "3 diagonal")
 def four_diag():
     return FW, _four(FW, CAP, FS, "diagonal")
 
@@ -878,18 +873,6 @@ def five():
     return w, unary_union([top, bowl])
 
 
-@glyph("6")
-def six():
-    """6: the C's rounded top-left with a closed lower bowl."""
-    w, h, s = FW, CAP, FS
-    hs = s * 0.88
-    mid = h / 2
-    outer = c_shape(w, h, s, FR)
-    bowl = rbox(0, 0, w, mid + hs / 2, br=FR * 0.8, tr=(mid + hs / 2) * 0.42).difference(
-        rbox(s, s, w - s, mid - hs / 2, br=R_IN, tr=R_IN))
-    return w, unary_union([outer, bowl])
-
-
 def _seven(w, h, s, variant):
     top = bar(0, h - s, w, h)
     if variant == "straight":                        # straight down the right side
@@ -904,40 +887,107 @@ def _seven(w, h, s, variant):
     return unary_union([top, Polygon([(w * 0.2, 0), (w * 0.2 + aw, 0), (w, h - s), (w - aw, h - s)])])
 
 
-@glyph("7", "1 diagonal")
 def seven_diag():
     return FW, _seven(FW, CAP, FS, "diagonal")
 
 
-@glyph("7", "2 straight")
 def seven_straight():
     return FW, _seven(FW, CAP, FS, "straight")
 
 
-@glyph("7", "3 floating")
+@glyph("7")
 def seven_float():
     return FW, _seven(FW, CAP, FS, "floating")
 
 
-@glyph("8")
-def eight():
-    """8: two stacked bowls rounded on both sides, meeting in a waist."""
-    w, h, s = FW, CAP, FS
+# ---- 6, 8, 9 (options) ----
+def _six(w, h, s, variant):
+    hs = s * 0.88
+    mid = h / 2
+    rb = (mid + hs / 2) * 0.42
+    bowl = rbox(0, 0, w, mid + hs / 2, br=rb, tr=rb).difference(
+        rbox(s, s, w - s, mid - hs / 2, br=R_IN, tr=R_IN))
+    if variant == "stem":                            # a tall straight back, no top arm (like a b)
+        return unary_union([bowl, bar(0, 0, s, h)])
+    if variant == "floating arm":                    # the top arm floats above the back
+        gap = s * 0.42
+        back = rbox(0, 0, s + 1, h - s - gap)
+        return unary_union([bowl, back, bar(0, h - s, w, h)])
+    if variant == "round":                           # all-round: a rounded top-left and full bowl
+        top = rbox(0, 0, w, h, tl=FR).difference(rbox(s, s, w + 10, h - s, tl=R_IN))
+        top = top.difference(box(w * 0.66, h - s - 1, w + 1, h + 1))   # a shorter top arm
+        return unary_union([top, bowl])
+
+
+def _eight(w, h, s, variant):
     hs = s * 0.88
     mid = h / 2
     rb = (mid + hs / 2) * 0.48
-    top = rbox(0, mid - hs / 2, w, h, tl=rb, tr=rb)
-    bot = rbox(0, 0, w, mid + hs / 2, bl=rb, br=rb)
     ri = (mid - s - hs / 2) / 2
-    g = unary_union([top, bot])
-    g = g.difference(rbox(s, mid + hs / 2, w - s, h - s, tl=ri, tr=ri, bl=ri, br=ri))
-    g = g.difference(rbox(s, s, w - s, mid - hs / 2, tl=ri, tr=ri, bl=ri, br=ri))
-    return w, g
+    if variant == "narrow top":                      # the classic 8: a smaller bowl on a bigger one
+        inset = s * 0.45
+        top = rbox(inset, mid - hs / 2, w - inset, h, tl=rb, tr=rb, bl=rb * 0.7, br=rb * 0.7)
+        top = top.difference(rbox(inset + s, mid + hs / 2, w - inset - s, h - s, tl=ri, tr=ri, bl=ri, br=ri))
+        bot = rbox(0, 0, w, mid + hs / 2, bl=rb, br=rb, tl=rb * 0.7, tr=rb * 0.7)
+        bot = bot.difference(rbox(s, s, w - s, mid - hs / 2, tl=ri, tr=ri, bl=ri, br=ri))
+        return unary_union([top, bot])
+    if variant == "waists":                          # like our B and 3 on both sides: two bowls, waists
+        top = rbox(0, mid - hs / 2, w, h, tl=rb, tr=rb, bl=rb, br=rb)
+        bot = rbox(0, 0, w, mid + hs / 2, tl=rb, tr=rb, bl=rb, br=rb)
+        g = unary_union([top, bot])
+        g = g.difference(rbox(s, mid + hs / 2, w - s, h - s, tl=ri, tr=ri, bl=ri, br=ri))
+        return g.difference(rbox(s, s, w - s, mid - hs / 2, tl=ri, tr=ri, bl=ri, br=ri))
+    if variant == "floating bar":                    # the middle bar floats free of both sides
+        g = o_shape(w, h, s, FR)
+        gap = s * 0.42
+        return g.union(bar(s + gap, mid - hs / 2, w - s - gap, mid + hs / 2))
 
 
-@glyph("9")
-def nine():
-    """9: the 6 turned upside down."""
+def _rot(g, w):
     from shapely import affinity
-    w, g = six()
-    return w, affinity.rotate(g, 180, origin=(w / 2, CAP / 2))
+    return affinity.rotate(g, 180, origin=(w / 2, CAP / 2))
+
+
+@glyph("6", "1 tall back")
+def six_stem():
+    return FW, _six(FW, CAP, FS, "stem")
+
+
+@glyph("6", "2 floating arm")
+def six_float():
+    return FW, _six(FW, CAP, FS, "floating arm")
+
+
+@glyph("6", "3 round")
+def six_round():
+    return FW, _six(FW, CAP, FS, "round")
+
+
+@glyph("9", "1 tall back")
+def nine_stem():
+    return FW, _rot(_six(FW, CAP, FS, "stem"), FW)
+
+
+@glyph("9", "2 floating arm")
+def nine_float():
+    return FW, _rot(_six(FW, CAP, FS, "floating arm"), FW)
+
+
+@glyph("9", "3 round")
+def nine_round():
+    return FW, _rot(_six(FW, CAP, FS, "round"), FW)
+
+
+@glyph("8", "1 narrow top")
+def eight_narrow():
+    return FW, _eight(FW, CAP, FS, "narrow top")
+
+
+@glyph("8", "2 waists")
+def eight_waists():
+    return FW, _eight(FW, CAP, FS, "waists")
+
+
+@glyph("8", "3 floating bar")
+def eight_float():
+    return FW, _eight(FW, CAP, FS, "floating bar")
