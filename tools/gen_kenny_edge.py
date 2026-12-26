@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Kenny Edge: KennyDE's angular display typeface (titles, window titles, special places).
+"""Kenny Edge: KennyDE's futuristic display typeface (titles, window titles, special places).
 
-Every letter is drawn from a few rules: a constant stroke, 45-degree cut corners, wide
-squared forms, a tall x-height. Change a rule below and the whole font follows.
+Every letter is drawn from a few rules: a constant stroke; a big 45-degree cut on the top-left
+and bottom-right corners of each form while the other corners stay sharp; "stencil" gaps where
+a bar would meet a stem; wide squared forms and a tall x-height. Change a rule below and the
+whole font follows.
 
     python3 tools/gen_kenny_edge.py [outdir]      -> KennyEdge-Regular.ttf, KennyEdge-Bold.ttf
 
@@ -29,6 +31,14 @@ DESC = -190        # descender (g, j, p, q, y)
 SB = 55            # side bearing
 FAMILY = "Kenny Edge"
 WEIGHTS = {"Regular": (104, 400), "Bold": (148, 700)}     # stroke, weight class
+
+
+def _inset(p0, p1, d):
+    """Start a stroke d further along its line, so its square cap stays inside the bar it leaves."""
+    import math
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    n = math.hypot(dx, dy)
+    return (p0[0] + dx / n * d, p0[1] + dy / n * d), p1
 
 
 def make_glyphs(S):
@@ -58,93 +68,112 @@ def make_glyphs(S):
         return f([(cx - r, cy - r + k), (cx - r, cy + r - k), (cx - r + k, cy + r), (cx + r - k, cy + r),
                   (cx + r, cy + r - k), (cx + r, cy - r + k), (cx + r - k, cy - r), (cx - r + k, cy - r)])
 
+    # The futuristic rules: a big 45-degree cut on the top-left and bottom-right corners of every
+    # form (the other two corners stay sharp), and "stencil" gaps where a bar would meet a stem.
+    K = round(S * 1.7)              # the big corner cut
+    g = round(S * 0.55)             # stencil gap
+
+    def box4(x0, y0, x1, y1, tl, br, tr=0, bl=0):
+        pts = []
+        pts += [(x0, y1 - tl), (x0 + tl, y1)] if tl else [(x0, y1)]
+        pts += [(x1 - tr, y1), (x1, y1 - tr)] if tr else [(x1, y1)]
+        pts += [(x1, y0 + br), (x1 - br, y0)] if br else [(x1, y0)]
+        pts += [(x0 + bl, y0), (x0, y0 + bl)] if bl else [(x0, y0)]
+        return pts
+
     # ---------------- capitals ----------------
-    W = 640
+    W = 680
     x0, x1, y0, y1 = frame(W, CAP); ym = CAP / 2; xm = W / 2
-    glyph("A", W, s((x0, y0), (x0, y1 - c), (x0 + c, y1), (x1 - c, y1), (x1, y1 - c), (x1, y0)), s((x0, ym - h * 0.3), (x1, ym - h * 0.3)))
-    glyph("B", W, cl([(x0, y0), (x0, y1), (x1 - c, y1), (x1, y1 - c), (x1, ym + c * 0.55), (x1 - c * 0.55, ym), (x1, ym - c * 0.55), (x1, y0 + c), (x1 - c, y0)]),
-          s((x0, ym), (x1 - c * 0.55, ym)))
-    glyph("C", W, s((x1, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c), (x0 + c, y0), (x1, y0)))
-    glyph("D", W, cl([(x0, y0), (x0, y1), (x1 - c, y1), (x1, y1 - c), (x1, y0 + c), (x1 - c, y0)]))
-    glyph("E", W - 40, s((x1 - 40, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c), (x0 + c, y0), (x1 - 40, y0)), s((x0, ym), (x1 - 100, ym)))
-    glyph("F", W - 50, s((x1 - 50, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0)), s((x0, ym), (x1 - 110, ym)))
-    glyph("G", W, s((x1, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c), (x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, ym), (xm + h, ym)))
+    yb = ym - h * 0.3                                   # bowl line of P, R
+    kb = min(K, (y1 - yb) / 1.6)
+    gs = x0 + 2 * h + g                                 # where a bar starts after a stencil gap
+    gt = y1 - 2 * h - g                                 # where a stem stops under a top bar
+    glyph("A", W, s((x0, y0), (x0, y1 - K), (x0 + K, y1), (x1, y1), (x1, y0)), s((gs, ym - h * 0.3), (x1, ym - h * 0.3)))
+    ib = S * 0.45                                       # top bowl of B a little narrower
+    glyph("B", W, cl([(x0, ym), (x0, y1 - K), (x0 + K, y1), (x1 - ib, y1), (x1 - ib, ym)]),
+          cl([(x0, y0), (x0, ym), (x1, ym), (x1, y0 + K * 0.8), (x1 - K * 0.8, y0)]))
+    glyph("C", W, s((x1, y1), (x0 + K, y1), (x0, y1 - K), (x0, y0), (x1, y0)))
+    glyph("D", W, cl([(x0, y0), (x0, y1), (x1 - K, y1), (x1, y1 - K), (x1, y0 + K), (x1 - K, y0)]))
+    glyph("E", W - 40, s((x1 - 40, y1), (x0 + K, y1), (x0, y1 - K), (x0, y0), (x1 - 40, y0)), s((gs, ym), (x1 - 90, ym)))
+    glyph("F", W - 50, s((x1 - 50, y1), (x0 + K, y1), (x0, y1 - K), (x0, y0)), s((gs, ym), (x1 - 100, ym)))
+    glyph("G", W, s((x1, y1), (x0 + K, y1), (x0, y1 - K), (x0, y0), (x1 - K * 0.8, y0), (x1, y0 + K * 0.8), (x1, ym), (xm + h, ym)))
     glyph("H", W, s((x0, y0), (x0, y1)), s((x1, y0), (x1, y1)), s((x0, ym), (x1, ym)))
     glyph("I", 2 * S + 30, s((S + 15, y0), (S + 15, y1)))
-    glyph("J", W - 60, s((x1 - 60, y1), (x1 - 60, y0 + c), (x1 - 60 - c, y0), (x0 + c, y0), (x0, y0 + c), (x0, y0 + c * 1.9)))
-    glyph("K", W, s((x0, y0), (x0, y1)), s((x1, y1), (x0 + c * 1.2, ym), (x0, ym)), s((x0 + c * 1.2, ym), (x1, y0)))
-    glyph("L", W - 70, s((x0, y1), (x0, y0 + c), (x0 + c, y0), (x1 - 70, y0)))
-    glyph("M", W + 140, s((x0, y0), (x0, y1 - c), (x0 + c, y1), (W + 140 - h - c, y1), (W + 140 - h, y1 - c), (W + 140 - h, y0)), s(((W + 140) / 2, y1), ((W + 140) / 2, y0 + c * 1.6)))
-    glyph("N", W, s((x0, y0), (x0, y1 - c), (x0 + c, y1), (x1 - c, y1), (x1, y1 - c), (x1, y0)))
-    glyph("O", W, cl(oct_(x0, y0, x1, y1)))
-    kp = min(c, (y1 - (ym - h * 0.3)) / 2.2)      # bowl cut that still fits in bold
-    glyph("P", W, s((x0, y0), (x0, y1), (x1 - kp, y1), (x1, y1 - kp), (x1, ym - h * 0.3 + kp), (x1 - kp, ym - h * 0.3), (x0, ym - h * 0.3)))
-    glyph("Q", W, cl(oct_(x0, y0, x1, y1)), s((x1 - c * 1.9, y0 + c * 1.4), (x1 + h * 0.4, y0 - h * 1.2)), desc=True)
-    glyph("R", W, s((x0, y0), (x0, y1), (x1 - kp, y1), (x1, y1 - kp), (x1, ym - h * 0.3 + kp), (x1 - kp, ym - h * 0.3), (x0, ym - h * 0.3)),
-          s((x1 - kp, ym - h * 0.3), (x1, ym - h * 0.3 - kp), (x1, y0)))
-    glyph("S", W, s((x1, y1), (x0 + c, y1), (x0, y1 - c), (x0, ym + c * 0.55), (x0 + c * 0.55, ym), (x1 - c * 0.55, ym), (x1, ym - c * 0.55), (x1, y0 + c), (x1 - c, y0), (x0, y0)))
-    glyph("T", W, s((x0, y1), (x1, y1)), s((xm, y1), (xm, y0)))
-    glyph("U", W, s((x0, y1), (x0, y0 + c), (x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1)))
-    glyph("V", W + 20, s((x0, y1), (x0, y0 + c * 2.2), ((W + 20) / 2, y0 - h * 0.2), (W + 20 - h, y0 + c * 2.2), (W + 20 - h, y1)))
-    glyph("W", W + 160, s((x0, y1), (x0, y0 + c), (x0 + c, y0), (W + 160 - h - c, y0), (W + 160 - h, y0 + c), (W + 160 - h, y1)), s(((W + 160) / 2, y0), ((W + 160) / 2, y1 - c * 1.6)))
-    glyph("X", W, s((x0, y1), (x0, y1 - c * 0.6), (x1, y0 + c * 0.6), (x1, y0)), s((x1, y1), (x1, y1 - c * 0.6), (x0, y0 + c * 0.6), (x0, y0)))
-    glyph("Y", W, s((x0, y1), (x0, ym + c), (x0 + c, ym), (x1 - c, ym), (x1, ym + c), (x1, y1)), s((xm, ym), (xm, y0)))
-    glyph("Z", W, s((x0, y1), (x1, y1), (x1, y1 - c * 0.6), (x0, y0 + c * 0.6), (x0, y0), (x1, y0)))
+    glyph("J", W - 60, s((x1 - 60, y1), (x1 - 60, y0 + K), (x1 - 60 - K, y0), (x0, y0), (x0, y0 + c * 1.7)))
+    glyph("K", W, s((x0, y0), (x0, y1)), s((x1, y1), (gs, ym), (x1, y0)))
+    glyph("L", W - 70, s((x0, y1), (x0, y0), (x1 - 70, y0)))
+    WM = W + 140
+    glyph("M", WM, s((x0, y0), (x0, y1 - K), (x0 + K, y1), (WM - h, y1), (WM - h, y0)), s((WM / 2, gt), (WM / 2, y0)))
+    glyph("N", W, s((x0, y0), (x0, y1), (x1, y0), (x1, y1)))
+    glyph("O", W, cl(box4(x0, y0, x1, y1, K, K)))
+    glyph("P", W, s((x0, y0), (x0, y1 - K), (x0 + K, y1), (x1, y1), (x1, yb + kb), (x1 - kb, yb), (gs, yb)))
+    glyph("Q", W, cl(box4(x0, y0, x1, y1, K, K)), s((x1 - K * 0.55, y0 + g * 0.2), (x1 + h * 0.6, y0 - h * 1.3)), desc=True)
+    glyph("R", W, s((x0, y0), (x0, y1 - K), (x0 + K, y1), (x1, y1), (x1, yb + kb), (x1 - kb, yb), (gs, yb)),
+          s(*_inset((xm + h * 0.5, yb), (x1, y0), h)))
+    glyph("S", W, s((x1, y1), (x0 + K, y1), (x0, y1 - K), (x0, ym), (x1, ym), (x1, y0 + K), (x1 - K, y0), (x0, y0)))
+    glyph("T", W, s((x0, y1), (x1, y1)), s((xm, gt), (xm, y0)))
+    glyph("U", W, s((x0, y1), (x0, y0), (x1 - K, y0), (x1, y0 + K), (x1, y1)))
+    glyph("V", W + 20, s((x0, y1), ((W + 20) / 2, y0 - h * 0.15), (W + 20 - h, y1)))
+    WW = W + 160
+    glyph("W", WW, s((x0, y1), (x0, y0), (WW - h - K, y0), (WW - h, y0 + K), (WW - h, y1)), s((WW / 2, y0 + 2 * h + g), (WW / 2, y1 - c * 1.4)))
+    glyph("X", W, s((x0, y1), (x1, y0)), s((x1, y1), (x0, y0)))
+    glyph("Y", W, s((x0, y1), (x0, ym), (x1 - K * 0.6, ym), (x1, ym + K * 0.6), (x1, y1)), s((xm, ym), (xm, y0)))
+    glyph("Z", W, s((x0, y1), (x1, y1), (x0, y0), (x1, y0)))
 
     # ---------------- lowercase ----------------
-    w = 560
+    w = 580
     x0, x1, y0, xh = frame(w, XH); a1 = ASC - h; d1 = DESC + h; xmid = XH / 2
-    c = min(c, (xh - y0) / 3.2)          # smaller cuts so the x-height letters keep open counters
-    kb = min(c, (xmid - y0) / 2.3)       # the bowl of a
-    glyph("a", w, s((x0, xh), (x1 - c, xh), (x1, xh - c), (x1, y0)), s((x1, xmid), (x0 + kb, xmid), (x0, xmid - kb), (x0, y0 + kb), (x0 + kb, y0), (x1, y0)))
-    glyph("b", w, s((x0, a1), (x0, y0)), cl([(x0, y0), (x0, xh), (x1 - c, xh), (x1, xh - c), (x1, y0 + c), (x1 - c, y0)]), asc=True)
-    glyph("c", w - 30, s((x1 - 30, xh), (x0 + c, xh), (x0, xh - c), (x0, y0 + c), (x0 + c, y0), (x1 - 30, y0)))
-    glyph("d", w, s((x1, a1), (x1, y0)), cl([(x1, y0), (x1, xh), (x0 + c, xh), (x0, xh - c), (x0, y0 + c), (x0 + c, y0)]), asc=True)
-    glyph("e", w, s((x0, xmid), (x1, xmid), (x1, xh - c), (x1 - c, xh), (x0 + c, xh), (x0, xh - c), (x0, y0 + c), (x0 + c, y0), (x1, y0)))
-    wf = 400
-    glyph("f", wf, s((wf - h, a1), (h + c, a1), (h, a1 - c), (h, y0)), s((h, xh), (wf - h - 40, xh)), asc=True)
-    glyph("g", w, s((x1, xh), (x1, d1 + c), (x1 - c, d1), (x0, d1)), cl([(x1, y0), (x1, xh), (x0 + c, xh), (x0, xh - c), (x0, y0 + c), (x0 + c, y0)]), desc=True)
-    glyph("h", w, s((x0, a1), (x0, y0)), s((x0, xh), (x1 - c, xh), (x1, xh - c), (x1, y0)), asc=True)
+    k = min(K, (xh - y0) / 2.3)                 # the big cut, sized for the x-height
+    ka = min(k, (xmid - y0) * 0.75)             # the bowl of a
+    gs = x0 + 2 * h + g
+    glyph("a", w, s((x0, xh), (x1, xh), (x1, y0)), s((x1, xmid), (x0 + ka, xmid), (x0, xmid - ka), (x0, y0), (x1, y0)))
+    glyph("b", w, s((x0, a1), (x0, y0)), cl([(x0, y0), (x0, xh), (x1, xh), (x1, y0 + k), (x1 - k, y0)]), asc=True)
+    glyph("c", w - 30, s((x1 - 30, xh), (x0 + k, xh), (x0, xh - k), (x0, y0), (x1 - 30, y0)))
+    glyph("d", w, s((x1, a1), (x1, y0)), cl([(x1, y0), (x1, xh), (x0 + k, xh), (x0, xh - k), (x0, y0)]), asc=True)
+    glyph("e", w, s((x0, xmid), (x1, xmid), (x1, xh), (x0 + k, xh), (x0, xh - k), (x0, y0), (x1, y0)))
+    wf = 420
+    glyph("f", wf, s((wf - h, a1), (h + k, a1), (h, a1 - k), (h, y0)), s((h, xh), (wf - h - 40, xh)), asc=True)
+    glyph("g", w, s((x1, xh), (x1, d1 + k * 0.8), (x1 - k * 0.8, d1), (x0, d1)), cl([(x1, y0), (x1, xh), (x0 + k, xh), (x0, xh - k), (x0, y0)]), desc=True)
+    glyph("h", w, s((x0, a1), (x0, y0)), s((x0, xh), (x1, xh), (x1, y0)), asc=True)
     wi = 2 * S
     glyph("i", wi, s((S, y0), (S, xh)), dot(S, XH + S * 1.15))
-    glyph("j", wi + 90, s((S + 90, xh), (S + 90, d1 + c), (S + 90 - c, d1), (h, d1)), dot(S + 90, XH + S * 1.15), desc=True)
-    glyph("k", w - 20, s((x0, a1), (x0, y0)), s((x1 - 20, xh), (x0 + c, xmid), (x0, xmid)), s((x0 + c, xmid), (x1 - 20, y0)), asc=True)
+    glyph("j", wi + 90, s((S + 90, xh), (S + 90, d1 + k * 0.8), (S + 90 - k * 0.8, d1), (h, d1)), dot(S + 90, XH + S * 1.15), desc=True)
+    glyph("k", w - 20, s((x0, a1), (x0, y0)), s((x1 - 20, xh), (gs, xmid), (x1 - 20, y0)), asc=True)
     wl = 2 * S + 40
-    glyph("l", wl, s((S, a1), (S, y0 + c * 0.8), (S + c * 0.8, y0), (wl - h, y0)), asc=True)
+    glyph("l", wl, s((S, a1), (S, y0), (wl - h, y0)), asc=True)
     wm = w + 220
-    glyph("m", wm, s((x0, y0), (x0, xh), (wm - h - c, xh), (wm - h, xh - c), (wm - h, y0)), s((wm / 2, xh), (wm / 2, y0)))
-    glyph("n", w, s((x0, y0), (x0, xh), (x1 - c, xh), (x1, xh - c), (x1, y0)))
-    glyph("o", w, cl(oct_(x0, y0, x1, xh)))
-    glyph("p", w, s((x0, d1), (x0, xh)), cl([(x0, y0), (x0, xh), (x1 - c, xh), (x1, xh - c), (x1, y0 + c), (x1 - c, y0)]), desc=True)
-    glyph("q", w, s((x1, d1), (x1, xh)), cl([(x1, y0), (x1, xh), (x0 + c, xh), (x0, xh - c), (x0, y0 + c), (x0 + c, y0)]), desc=True)
-    wr = 420
-    glyph("r", wr, s((h, y0), (h, xh)), s((h, xh - c * 0.2), (h + c, xh), (wr - h, xh)))
-    glyph("s", w, s((x1, xh), (x0 + c, xh), (x0, xh - c), (x0, xmid + c * 0.5), (x0 + c * 0.5, xmid), (x1 - c * 0.5, xmid), (x1, xmid - c * 0.5), (x1, y0 + c), (x1 - c, y0), (x0, y0)))
-    wt = 430
-    glyph("t", wt, s((h + 40, XH + 150), (h + 40, y0 + c), (h + 40 + c, y0), (wt - h, y0)), s((h, xh), (wt - h, xh)))
-    glyph("u", w, s((x0, xh), (x0, y0 + c), (x0 + c, y0), (x1, y0)), s((x1, xh), (x1, y0)))
-    glyph("v", w, s((x0, xh), (x0, y0 + c * 1.8), (w / 2, y0 - h * 0.2), (x1, y0 + c * 1.8), (x1, xh)))
+    glyph("m", wm, s((x0, y0), (x0, xh - k), (x0 + k, xh), (wm - h, xh), (wm - h, y0)), s((wm / 2, xh - 2 * h - g), (wm / 2, y0)))
+    glyph("n", w, s((x0, y0), (x0, xh - k), (x0 + k, xh), (x1, xh), (x1, y0)))
+    glyph("o", w, cl(box4(x0, y0, x1, xh, k, k)))
+    glyph("p", w, s((x0, d1), (x0, xh)), cl([(x0, y0), (x0, xh), (x1, xh), (x1, y0 + k), (x1 - k, y0)]), desc=True)
+    glyph("q", w, s((x1, d1), (x1, xh)), cl([(x1, y0), (x1, xh), (x0 + k, xh), (x0, xh - k), (x0, y0)]), desc=True)
+    wr = 440
+    glyph("r", wr, s((h, y0), (h, xh - k), (h + k, xh), (wr - h, xh)))
+    glyph("s", w, s((x1, xh), (x0 + k, xh), (x0, xh - k), (x0, xmid), (x1, xmid), (x1, y0 + k), (x1 - k, y0), (x0, y0)))
+    wt = 440
+    glyph("t", wt, s((h + 40, XH + 150), (h + 40, y0), (wt - h, y0)), s((h, xh), (wt - h, xh)))
+    glyph("u", w, s((x0, xh), (x0, y0), (x1, y0)), s((x1, xh), (x1, y0)))
+    glyph("v", w, s((x0, xh), (w / 2, y0 - h * 0.15), (x1, xh)))
     ww = w + 200
-    glyph("w", ww, s((x0, xh), (x0, y0 + c), (x0 + c, y0), (ww - h - c, y0), (ww - h, y0 + c), (ww - h, xh)), s((ww / 2, y0), (ww / 2, xh - c * 1.3)))
+    glyph("w", ww, s((x0, xh), (x0, y0), (ww - h - k, y0), (ww - h, y0 + k), (ww - h, xh)), s((ww / 2, y0 + 2 * h + g), (ww / 2, xh - c)))
     glyph("x", w, s((x0, xh), (x1, y0)), s((x1, xh), (x0, y0)))
-    glyph("y", w, s((x0, xh), (x0, y0 + c), (x0 + c, y0), (x1, y0)), s((x1, xh), (x1, d1 + c), (x1 - c, d1), (x0, d1)), desc=True)
-    glyph("z", w, s((x0, xh), (x1, xh), (x1, xh - c * 0.5), (x0, y0 + c * 0.5), (x0, y0), (x1, y0)))
+    glyph("y", w, s((x0, xh), (x0, y0), (x1, y0)), s((x1, xh), (x1, d1 + k * 0.8), (x1 - k * 0.8, d1), (x0, d1)), desc=True)
+    glyph("z", w, s((x0, xh), (x1, xh), (x0, y0), (x1, y0)))
 
     # ---------------- figures ----------------
-    c = round(S * 1.05)
-    W = 580
+    W = 600
     x0, x1, y0, y1 = frame(W, CAP); ym = CAP / 2; xm = W / 2
-    kf = min(c, (ym - y0) / 2.2)                  # half-height bowls (5, 6, 9) in bold
-    glyph("0", W, cl(oct_(x0, y0, x1, y1)), s((x1 - c * 0.9, y1 - c * 0.9), (x0 + c * 0.9, y0 + c * 0.9)))
-    glyph("1", W, s((x0 + 30, y1 - c * 1.2), (xm - c * 0.6 + 30, y1), (xm + 30, y1), (xm + 30, y0)))
-    glyph("2", W, s((x0, y1), (x1 - c, y1), (x1, y1 - c), (x1, ym + c * 0.55), (x1 - c * 0.55, ym), (x0 + c * 0.55, ym), (x0, ym - c * 0.55), (x0, y0), (x1, y0)))
-    glyph("3", W, s((x0, y1), (x1 - c, y1), (x1, y1 - c), (x1, y0 + c), (x1 - c, y0), (x0, y0)), s((x0 + 120, ym), (x1, ym)))
-    glyph("4", W, s((x0, y1), (x0, ym - h * 0.3 + c * 0.4), (x0 + c * 0.4, ym - h * 0.3), (x1, ym - h * 0.3)), s((x1 - 120, y1), (x1 - 120, y0)))
-    glyph("5", W, s((x1, y1), (x0, y1), (x0, ym), (x1 - kf, ym), (x1, ym - kf), (x1, y0 + kf), (x1 - kf, y0), (x0, y0)))
-    glyph("6", W, s((x1, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + kf), (x0 + kf, y0), (x1 - kf, y0), (x1, y0 + kf), (x1, ym - kf), (x1 - kf, ym), (x0, ym)))
-    glyph("7", W, s((x0, y1), (x1, y1), (x1, y1 - c * 0.8), (x0 + 130, y0 + c * 0.8), (x0 + 130, y0)))
-    glyph("8", W, cl(oct_(x0, y0, x1, y1)), s((x0, ym), (x1, ym)))
-    glyph("9", W, s((x0, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - kf), (x1 - kf, y1), (x0 + kf, y1), (x0, y1 - kf), (x0, ym + kf), (x0 + kf, ym), (x1, ym)))
+    kf = min(K, (ym - y0) / 1.5)                  # cuts on half-height bowls
+    glyph("0", W, cl(box4(x0, y0, x1, y1, K, K)), s((xm - 70, ym - 90), (xm + 70, ym + 90)))
+    glyph("1", W, s((xm - K * 0.75 + 30, y1 - K * 0.75), (xm + 30, y1), (xm + 30, y0)))
+    glyph("2", W, s((x0, y1), (x1, y1), (x1, ym), (x0 + kf, ym), (x0, ym - kf), (x0, y0), (x1, y0)))
+    glyph("3", W, s((x0, y1), (x1, y1), (x1, y0 + K), (x1 - K, y0), (x0, y0)), s((x0 + 2 * h + g + 40, ym), (x1, ym)))
+    glyph("4", W, s((x0, y1), (x0, ym - h * 0.3), (x1, ym - h * 0.3)), s((x1 - 130, y1 - 2 * h - g), (x1 - 130, y0)))
+    glyph("5", W, s((x1, y1), (x0, y1), (x0, ym), (x1, ym), (x1, y0 + kf), (x1 - kf, y0), (x0, y0)))
+    glyph("6", W, s((x1, y1), (x0 + K, y1), (x0, y1 - K), (x0, y0), (x1 - kf, y0), (x1, y0 + kf), (x1, ym), (x0, ym)))
+    glyph("7", W, s((x0, y1), (x1, y1), (x0 + 150, y0)))
+    glyph("8", W, cl(box4(x0, y0, x1, y1, K, K)), s((x0, ym), (x1, ym)))
+    glyph("9", W, s((x0, y0), (x1 - K, y0), (x1, y0 + K), (x1, y1), (x0 + kf, y1), (x0, y1 - kf), (x0, ym), (x1, ym)))
 
     # ---------------- punctuation ----------------
     p = lambda w_: w_
