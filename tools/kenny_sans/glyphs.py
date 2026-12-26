@@ -115,26 +115,34 @@ def rbox(x0, y0, x1, y1, tl=0, tr=0, br=0, bl=0):
 
 
 def b_shape(w, h, s, rb, ri):
-    """B: a square-backed stem and two stacked bowls, each rounded on the right (radius rb), which
-    meet in a small waist; the counters keep rounded right ends (radius ri)."""
+    """B: a square-backed stem and two stacked bowls, each rounded on the right (radius rb), meeting
+    in a waist. The middle bar is broken in the centre by a round dot, as in the A."""
     mid = h / 2
-    top = rbox(0, mid - s * 0.45, w, h, tr=rb, br=rb)
-    bot = rbox(0, 0, w, mid + s * 0.45, tr=rb, br=rb)
-    hs = s * 0.9                                     # the middle bar a touch lighter
+    hs = s * 0.88                                    # middle bar
+    top = rbox(0, mid - hs / 2, w, h, tr=rb, br=rb)
+    bot = rbox(0, 0, w, mid + hs / 2, tr=rb, br=rb)
     top_c = rbox(s, mid + hs / 2, w - s, h - s, tr=ri, br=ri)
     bot_c = rbox(s, s, w - s, mid - hs / 2, tr=ri, br=ri)
-    return unary_union([top, bot]).difference(top_c).difference(bot_c)
+    g = unary_union([top, bot]).difference(top_c).difference(bot_c)
+    # break the middle bar and put the dot in the break
+    d = hs                                           # dot as tall as the bar, so it reads as a bead in it
+    cx = (s + (w - s)) / 2
+    gap = d / 2 + s * 0.22
+    g = g.difference(box(cx - gap, mid - hs / 2 - 1, cx + gap, mid + hs / 2 + 1))
+    return g.union(Point(cx, mid).buffer(d / 2, quad_segs=32))
 
 
 @glyph("B")
 def B():
-    w = 880
-    ci = (CAP / 2 - S * 1.45) / 2                    # counter ends: half the counter height
-    return w, b_shape(w, CAP, S, rb=CAP * 0.27, ri=ci)
+    w = 820
+    s = S * 1.08
+    ci = (CAP / 2 - s - s * 0.44) / 2                # counter ends: half the counter height
+    return w, b_shape(w, CAP, s, rb=CAP * 0.36, ri=ci)
 
 
 @glyph("b")
 def b():
-    w = 680
-    ci = (XH / 2 - S * 1.45) / 2
-    return w, b_shape(w, XH, S, rb=XH * 0.27, ri=ci)
+    w = 640
+    s = S * 1.0
+    ci = (XH / 2 - s - s * 0.44) / 2
+    return w, b_shape(w, XH, s, rb=XH * 0.36, ri=ci)
