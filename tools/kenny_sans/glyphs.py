@@ -445,16 +445,69 @@ def n_shape(w, h, s, variant=""):
     return unary_union([left, right, diag])
 
 
-@glyph("N", "1 classic")
-def N1():
+@glyph("N")
+def N():
     return 820, n_shape(820, CAP, S * 1.08)
 
 
-@glyph("N", "2 floating diagonal")
-def N2():
-    return 820, n_shape(820, CAP, S * 1.08, "floating diagonal")
+@glyph("n")
+def n():
+    return 660, n_shape(660, XH, S * 1.0)
 
 
-@glyph("N", "3 half stem")
-def N3():
-    return 820, n_shape(820, CAP, S * 1.08, "half stem")
+# ---- O ----
+def o_shape(w, h, s, ro, variant=""):
+    if variant == "diagonal":                        # only the top-left and bottom-right corners round
+        g = rbox(0, 0, w, h, tl=ro, br=ro).difference(rbox(s, s, w - s, h - s, tl=R_IN, br=R_IN))
+    else:
+        g = rring(0, 0, w, h, s=s, ro=ro, ri=R_IN)
+    if variant == "dot":
+        g = g.union(Point(w / 2, h / 2).buffer(s * 0.475, quad_segs=32))
+    return g
+
+
+@glyph("O", "1 classic")
+def O1():
+    return 840, o_shape(840, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("O", "2 dot")
+def O2():
+    return 840, o_shape(840, CAP, S * 1.08, CAP * 0.3, "dot")
+
+
+@glyph("O", "3 diagonal corners")
+def O3():
+    return 840, o_shape(840, CAP, S * 1.08, CAP * 0.3, "diagonal")
+
+
+# ---- P ----
+def p_shape(w, h, s, rb, variant=""):
+    """P: a stem and a bowl rounded on the right, sitting on the top half."""
+    hs = s * 0.88
+    yb = h / 2 - hs / 2 + s * 0.0                    # bottom of the bowl
+    ri = (h - yb - s - hs) / 2
+    bowl = rbox(0, yb, w, h, tr=rb, br=rb).difference(rbox(s, yb + hs, w - s, h - s, tr=ri, br=ri))
+    stem = bar(0, 0, s, h)
+    if variant == "open top":                        # like the B: the bowl is open on the left
+        bowl = bowl.difference(box(-1, yb + hs, s + 1, h - s))
+        stem = bar(0, 0, s, yb + hs)
+    elif variant == "floating bowl":                 # the bowl stands free of the stem
+        gap = s * 0.42
+        bowl = bowl.difference(box(-1, yb - 1, s + gap, h + 1))
+    return unary_union([bowl, stem])
+
+
+@glyph("P", "1 classic")
+def P1():
+    return 780, p_shape(780, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("P", "2 open top")
+def P2():
+    return 780, p_shape(780, CAP, S * 1.08, CAP * 0.3, "open top")
+
+
+@glyph("P", "3 floating bowl")
+def P3():
+    return 780, p_shape(780, CAP, S * 1.08, CAP * 0.3, "floating bowl")
