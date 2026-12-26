@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "fonts", "kenny-sans")
 FAMILY = "Kenny Sans"
 WEIGHTS = {"Regular": (124, 400), "Bold": (156, 700)}
+# Bold gets wider letters and more room between them, so the heavier strokes do not crowd
+WIDEN = {"Regular": (1.0, 0), "Bold": (1.06, 22)}
 SPACE = 320
 
 
@@ -41,6 +43,12 @@ def build(style, wclass):
 
     for c in chars:
         w, g = G.GLYPHS[(c, "")]()
+        kx, extra = WIDEN[style]
+        if kx != 1.0:
+            from shapely import affinity
+            g = affinity.scale(g, kx, 1, origin=(0, 0))
+            w = w * kx
+        sb = G.SB + extra
         g = g.buffer(0).simplify(0.4)
         pen = TTGlyphPen(None)
         polys = [g] if g.geom_type == "Polygon" else [p for p in getattr(g, "geoms", []) if p.geom_type == "Polygon"]
@@ -48,7 +56,7 @@ def build(style, wclass):
         for p in polys:
             p = orient(p, sign=-1.0)          # TrueType: outer clockwise
             for ring in [p.exterior] + list(p.interiors):
-                pts = [(round(x + G.SB), round(y)) for x, y in ring.coords[:-1]]
+                pts = [(round(x + sb), round(y)) for x, y in ring.coords[:-1]]
                 pts = [pt for i, pt in enumerate(pts) if pt != pts[i - 1]]
                 if len(pts) < 3:
                     continue
@@ -58,7 +66,7 @@ def build(style, wclass):
                     pen.lineTo(pt)
                 pen.closePath()
         glyphs[names[c]] = pen.glyph()
-        hm[names[c]] = (round(w + 2 * G.SB), xmin or 0)
+        hm[names[c]] = (round(w + 2 * sb), xmin or 0)
 
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(hm)
