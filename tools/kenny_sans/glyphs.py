@@ -145,3 +145,85 @@ def b():
     s = S * 1.0
     ci = (XH / 2 - s - s * 0.44) / 2
     return w, b_shape(w, XH, s, rb=XH * 0.36, ri=ci)
+
+
+# ---- creative B options (to choose from) ----
+def _b_base(w, h, s, rb, stem=True):
+    mid = h / 2
+    hs = s * 0.88
+    top = rbox(0, mid - hs / 2, w, h, tr=rb, br=rb)
+    bot = rbox(0, 0, w, mid + hs / 2, tr=rb, br=rb)
+    ri = (h / 2 - s - hs / 2) / 2
+    top_c = rbox(s, mid + hs / 2, w - s, h - s, tr=ri, br=ri)
+    bot_c = rbox(s, s, w - s, mid - hs / 2, tr=ri, br=ri)
+    g = unary_union([top, bot]).difference(top_c).difference(bot_c)
+    if not stem:
+        g = g.difference(box(-1, s, s + 1, h - s))
+    return g, mid, hs
+
+
+def _bopt(fn):
+    w, h, s = 820, CAP, S * 1.08
+    return w, fn(w, h, s, CAP * 0.36)
+
+
+@glyph("B", "1 floating stem")
+def B_float():
+    def f(w, h, s, rb):
+        g, mid, hs = _b_base(w, h, s, rb)
+        gap = s * 0.42                               # the stem floats free of the bowls
+        return g.difference(box(s - 1, -1, s + gap, h + 1)).union(box(0, 0, s, h))
+    return _bopt(f)
+
+
+@glyph("B", "2 half stem")
+def B_half():
+    def f(w, h, s, rb):
+        g, mid, hs = _b_base(w, h, s, rb)
+        return g.difference(box(-1, mid + hs / 2, s + 1, h - s))   # stem only on the lower bowl
+    return _bopt(f)
+
+
+@glyph("B", "3 slit")
+def B_slit():
+    def f(w, h, s, rb):
+        g, mid, hs = _b_base(w, h, s, rb)
+        cut = s * 0.34                               # a vertical slit through the whole letter
+        x = w * 0.5
+        return g.difference(box(x - cut / 2, -1, x + cut / 2, h + 1))
+    return _bopt(f)
+
+
+@glyph("B", "4 orbit")
+def B_orbit():
+    def f(w, h, s, rb):
+        g, mid, hs = _b_base(w, h, s, rb, stem=False)
+        # the middle bar becomes a dot floating in one big open space; the bowls still meet at the waist
+        g = g.difference(box(-1, mid - hs / 2 - 1, w - s * 1.15, mid + hs / 2 + 1))
+        d = hs * 1.2
+        return g.union(Point(w * 0.42, mid).buffer(d / 2, quad_segs=32))
+    return _bopt(f)
+
+
+@glyph("B", "5 notched")
+def B_notch():
+    def f(w, h, s, rb):
+        g, mid, hs = _b_base(w, h, s, rb)
+        k = s * 1.5                                  # cut the top-left corner at 45 degrees
+        g = g.difference(Polygon([(-1, h - k), (-1, h + 1), (k, h + 1)]))
+        gap = s * 0.38                               # and float the middle bar
+        return g.difference(box(s, mid - hs / 2 - 1, s + gap, mid + hs / 2 + 1))
+    return _bopt(f)
+
+
+@glyph("B", "6 stacked rings")
+def B_rings():
+    def f(w, h, s, rb):
+        mid = h / 2
+        hs = s * 0.88
+        r_top = (h - mid) / 2 + hs / 4
+        top = rring(w * 0.18, mid - hs / 2, w, h, s=s, ro=r_top, ri=r_top - s)
+        bot = rring(0, 0, w, mid + hs / 2, s=s, ro=r_top, ri=r_top - s)
+        stem = box(0, 0, s, h * 0.78)
+        return unary_union([top, bot, stem])
+    return _bopt(f)
