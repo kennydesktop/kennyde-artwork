@@ -290,16 +290,70 @@ def h_shape(w, h, s, variant=""):
     return unary_union([left, right, cross])
 
 
-@glyph("H", "1 classic")
-def H1():
-    return 800, h_shape(800, CAP, S * 1.08)
-
-
-@glyph("H", "2 half stem")
-def H2():
-    return 800, h_shape(800, CAP, S * 1.08, "half stem")
-
-
-@glyph("H", "3 floating bar")
-def H3():
+@glyph("H")
+def H():
+    """H: two full stems with the crossbar floating free between them."""
     return 800, h_shape(800, CAP, S * 1.08, "floating bar")
+
+
+@glyph("h")
+def h():
+    return 640, h_shape(640, XH, S * 1.0, "floating bar")
+
+
+# ---- I ----
+def i_shape(h, s, variant=""):
+    w = s
+    if variant == "split":                           # a gap across the middle, like the floating bars
+        gap = s * 0.42
+        return w, unary_union([bar(0, 0, s, h / 2 - gap / 2), bar(0, h / 2 + gap / 2, s, h)])
+    if variant == "dot":                             # a short stem with a round dot on top
+        d = s
+        return w, unary_union([bar(0, 0, s, h - d - s * 0.42), Point(s / 2, h - d / 2).buffer(d / 2, quad_segs=32)])
+    return w, bar(0, 0, s, h)
+
+
+@glyph("I", "1 plain")
+def I1():
+    return i_shape(CAP, S * 1.08)
+
+
+@glyph("I", "2 split")
+def I2():
+    return i_shape(CAP, S * 1.08, "split")
+
+
+@glyph("I", "3 dot")
+def I3():
+    return i_shape(CAP, S * 1.08, "dot")
+
+
+# ---- J ----
+def j_shape(w, h, s, ro, variant=""):
+    """J: a right stem with a hook along the baseline, rounded at the bottom-left like the C."""
+    stem = bar(w - s, 0, w, h)
+    if variant == "short hook":                      # the hook turns up a little at the left
+        hk = h * 0.38
+        hook = rbox(0, 0, w, hk, bl=min(ro, hk)).difference(rbox(s, s, w - s, hk + 10, bl=R_IN))
+    elif variant == "dot":                           # a flat hook that ends in a round dot
+        gap = s * 0.38
+        d = s
+        hook = bar(d + gap, 0, w, s).union(Point(d / 2, s / 2).buffer(d / 2, quad_segs=32))
+    else:                                            # a flat hook
+        hook = rbox(0, 0, w, s, bl=s * 0.5)
+    return unary_union([stem, hook])
+
+
+@glyph("J", "1 classic")
+def J1():
+    return 680, j_shape(680, CAP, S * 1.08, CAP * 0.3, "short hook")
+
+
+@glyph("J", "2 flat hook")
+def J2():
+    return 680, j_shape(680, CAP, S * 1.08, CAP * 0.3)
+
+
+@glyph("J", "3 dot")
+def J3():
+    return 680, j_shape(680, CAP, S * 1.08, CAP * 0.3, "dot")
