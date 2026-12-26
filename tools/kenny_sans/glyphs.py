@@ -365,14 +365,15 @@ def k_shape(w, h, s, variant=""):
     return unary_union([stem, arms])
 
 
-@glyph("K", "1 classic")
-def K1():
-    return 780, k_shape(780, CAP, S * 1.08)
-
-
-@glyph("K", "2 floating arms")
-def K2():
+@glyph("K")
+def K():
+    """K: the arms stand free of the stem with a small gap (like the H's floating bar)."""
     return 780, k_shape(780, CAP, S * 1.08, "floating arms")
+
+
+@glyph("k")
+def k():
+    return 620, k_shape(620, XH, S * 1.0, "floating arms")
 
 
 # ---- L ----
@@ -385,16 +386,50 @@ def l_shape(w, h, s, ro, variant=""):
     return unary_union([bar(0, 0, s, h), bar(0, 0, w, s)])
 
 
-@glyph("L", "1 square")
-def L1():
-    return 660, l_shape(660, CAP, S * 1.08, CAP * 0.3)
-
-
-@glyph("L", "2 rounded")
-def L2():
-    return 660, l_shape(660, CAP, S * 1.08, CAP * 0.3, "rounded")
-
-
-@glyph("L", "3 floating foot")
-def L3():
+@glyph("L")
+def L():
+    """L: the foot floats free of the stem."""
     return 660, l_shape(660, CAP, S * 1.08, CAP * 0.3, "floating foot")
+
+
+@glyph("l")
+def l():
+    return 540, l_shape(540, XH, S * 1.0, XH * 0.3, "floating foot")
+
+
+# ---- M ----
+def m_shape(w, h, s, variant=""):
+    """M: two upright stems with a V between them."""
+    gap = s * 0.42 if variant == "floating V" else 0
+    left, right = bar(0, 0, s, h), bar(w - s, 0, w, h)
+    xm = w / 2
+    yv = h * 0.5 if variant == "short V" else s * 0.0   # how low the V reaches
+    vs = s * 1.0
+    ext = h * 0.3
+    def vline(x_top):
+        dx = xm - x_top
+        dy = h - yv
+        k = ext / dy
+        return stroke((x_top - dx * k, h + ext), (xm + dx * 0.0, yv), vs)
+    a1 = stroke((s * 0.5 - (xm - s * 0.5) * 0.3, h + (h - yv) * 0.3), (xm, yv), vs)
+    a2 = stroke((w - s * 0.5 + (xm - s * 0.5) * 0.3, h + (h - yv) * 0.3), (xm, yv), vs)
+    v = unary_union([a1, a2, Point(xm, yv).buffer(vs * 0.5)])
+    v = clip(v, max(0, yv - vs * 0.0) if yv > 0 else 0, h).intersection(box(s + gap, -1, w - s - gap, h + 1))
+    if yv == 0:
+        v = v.intersection(box(-1, 0, w + 1, h))
+    return unary_union([left, right, v])
+
+
+@glyph("M", "1 classic")
+def M1():
+    return 980, m_shape(980, CAP, S * 1.08)
+
+
+@glyph("M", "2 floating V")
+def M2():
+    return 980, m_shape(980, CAP, S * 1.08, "floating V")
+
+
+@glyph("M", "3 short V")
+def M3():
+    return 980, m_shape(980, CAP, S * 1.08, "short V")
