@@ -518,19 +518,15 @@ def q_shape(w, h, s, ro, variant=""):
     return g
 
 
-@glyph("Q", "1 tail")
-def Q1():
-    return 840, q_shape(840, CAP, S * 1.08, CAP * 0.3, "tail")
-
-
-@glyph("Q", "2 flat tail")
-def Q2():
+@glyph("Q")
+def Q():
+    """Q: the O whose bottom bar runs on past the right side."""
     return 840, q_shape(840, CAP, S * 1.08, CAP * 0.3, "flat tail")
 
 
-@glyph("Q", "3 dot tail")
-def Q3():
-    return 840, q_shape(840, CAP, S * 1.08, CAP * 0.3, "dot tail")
+@glyph("q")
+def q():
+    return 680, q_shape(680, XH, S * 1.0, XH * 0.3, "flat tail")
 
 
 # ---- R ----
@@ -552,16 +548,66 @@ def r_shape(w, h, s, rb, variant=""):
     return g
 
 
-@glyph("R", "1 diagonal leg")
-def R1():
+@glyph("R")
+def R():
+    """R: the open-top P with a diagonal leg."""
     return 800, r_shape(800, CAP, S * 1.08, CAP * 0.3, "diagonal")
 
 
-@glyph("R", "2 straight leg")
-def R2():
-    return 800, r_shape(800, CAP, S * 1.08, CAP * 0.3, "straight")
+@glyph("r")
+def r():
+    return 640, r_shape(640, XH, S * 1.0, XH * 0.3, "diagonal")
 
 
-@glyph("R", "3 floating leg")
-def R3():
-    return 800, r_shape(800, CAP, S * 1.08, CAP * 0.3, "floating leg")
+# ---- S ----
+def round_corner(g, x, y, r, sx, sy):
+    """Round off the convex corner of g at (x, y); (sx, sy) point from the corner into the shape."""
+    sq = box(min(x, x + sx * r), min(y, y + sy * r), max(x, x + sx * r), max(y, y + sy * r))
+    circ = Point(x + sx * r, y + sy * r).buffer(r, quad_segs=24)
+    return g.difference(sq.difference(circ))
+
+
+def s_shape(w, h, s, ro, variant=""):
+    """S: two stacked bowls turned opposite ways, with straight arms that end square (like the C).
+    "round" also rounds the corners where the bowls turn (lower-left of the top bowl, upper-right of
+    the bottom bowl); "sharp middle" keeps those square."""
+    hs = s * 0.88
+    mid = h / 2
+    top = rbox(0, mid - hs / 2, w, h, tl=ro).difference(rbox(s, mid + hs / 2, w + 10, h - s, tl=R_IN))
+    bot = rbox(0, 0, w, mid + hs / 2, br=ro).difference(rbox(-10, s, w - s, mid - hs / 2, br=R_IN))
+    g = unary_union([top, bot])
+    if variant == "round":
+        rm = (mid + hs / 2) * 0.42
+        g = round_corner(g, 0, mid - hs / 2, rm, 1, 1)
+        g = round_corner(g, w, mid + hs / 2, rm, -1, -1)
+        # and soften the inside of those turns
+        g = g.union(box(s, mid + hs / 2, s + R_IN * 2, mid + hs / 2 + R_IN * 2).difference(
+            Point(s + R_IN * 2, mid + hs / 2 + R_IN * 2).buffer(R_IN * 2)).intersection(box(s, mid + hs / 2, w, h)))
+    return g
+
+
+@glyph("S", "1 round bowls")
+def S1():
+    return 800, s_shape(800, CAP, S * 1.08, CAP * 0.3, "round")
+
+
+@glyph("S", "2 sharp middle")
+def S2():
+    return 800, s_shape(800, CAP, S * 1.08, CAP * 0.3, "sharp middle")
+
+
+# ---- T ----
+def t_shape(w, h, s, variant=""):
+    top = bar(0, h - s, w, h)
+    gap = s * 0.42 if variant == "floating stem" else 0
+    return unary_union([top, bar(w / 2 - s / 2, 0, w / 2 + s / 2, h - s - gap)])
+
+
+@glyph("T", "1 classic")
+def T1():
+    return 760, t_shape(760, CAP, S * 1.08)
+
+
+@glyph("T", "2 floating stem")
+def T2():
+    return 760, t_shape(760, CAP, S * 1.08, "floating stem")
