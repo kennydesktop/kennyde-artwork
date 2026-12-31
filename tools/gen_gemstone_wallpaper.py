@@ -92,6 +92,8 @@ img *= f[..., None]
 def paste(img, path, scale, left, top):
     im = Image.open(path).convert("RGBA")
     im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+    if left is None:                            # centred
+        left = cx - im.width / 2
     a = np.asarray(im, np.float32) / 255
     h, w = a.shape[:2]
     l, tp = round(left), round(top)
@@ -100,7 +102,7 @@ def paste(img, path, scale, left, top):
 
 
 paste(img, os.path.join(ROOT, "logo", "kennyde-logo.png"), 0.4 * S, cx - 205 * S, 465 * S)
-paste(img, os.path.join(ROOT, "logo", "kennyde-wordmark.png"), S, cx - 190 * S, 898 * S)
+paste(img, os.path.join(ROOT, "logo", "kennyde-wordmark.png"), S, None, 905 * S)   # Kenny Sans, centred
 
 # ---- dither once, then the dock area exactly black ----
 img += 1.25 * (rng.random((H, W, 3), np.float32) - rng.random((H, W, 3), np.float32))
