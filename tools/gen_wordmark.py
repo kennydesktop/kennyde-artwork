@@ -18,9 +18,9 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "logo", "kennyde-
 FONT = os.path.join(ROOT, "fonts", "kenny-sans", "KennySans-Regular.ttf")
 TEXT = "KennyDE"
 K = 4                      # supersampling
-SIZE = 56 * K              # font size: the word spans the logo's width
+SIZE = 112 * K             # font size: the word spans the logo's width
 TRACK = 0.10               # extra letter spacing, in ems
-PAD = 18 * K
+PAD = 36 * K
 
 font = ImageFont.truetype(FONT, SIZE)
 asc, desc = font.getmetrics()
@@ -53,8 +53,8 @@ tint = np.array([0.93, 0.95, 1.00], np.float32)             # a cool platinum
 rgb = np.clip(lum[..., None] * tint * 255, 0, 255)
 
 # soft shadow under the letters
-sh = mask.filter(ImageFilter.GaussianBlur(5 * K))
-sh = np.roll(np.asarray(sh, np.float32) / 255, 3 * K, axis=0) * 0.55
+sh = mask.filter(ImageFilter.GaussianBlur(10 * K))
+sh = np.roll(np.asarray(sh, np.float32) / 255, 6 * K, axis=0) * 0.55
 
 alpha = np.clip(m + sh * (1 - m), 0, 1)
 col = (rgb * m[..., None]) / np.maximum(alpha[..., None], 1e-6)   # shadow is black

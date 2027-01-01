@@ -25,6 +25,7 @@ rng = np.random.default_rng(1225)
 
 y, x = np.mgrid[0:H, 0:W].astype(np.float32)
 cx, cy = W / 2, 671 * S                        # centre of the logo
+BIG = 1.5                                      # logo + wordmark size (1.0 = the first version)
 
 
 def gauss(d, sigma):
@@ -53,7 +54,7 @@ lin = to_lin([8, 11, 19]) * (1 - t) + to_lin([4, 5, 10]) * t
 # ---- the glow: ONE smooth falloff (no stacked layers, so no rings), worked out in linear light.
 # Its colour turns slowly around the logo: teal to the upper left, violet to the lower right.
 r = np.hypot((x - cx) / (1.4 * S), (y - cy) / S)
-glow = (1 + (r / 240) ** 2) ** -1.15
+glow = (1 + (r / (240 * (1 + (BIG - 1) * 0.5))) ** 2) ** -1.15   # the glow grows with the logo, a bit less
 th = np.arctan2(y - cy, x - cx)
 violet = (0.5 + 0.5 * np.cos(th - np.deg2rad(35))) ** 2
 teal = (0.5 + 0.5 * np.cos(th - np.deg2rad(215))) ** 2
@@ -101,8 +102,8 @@ def paste(img, path, scale, left, top):
     sub[:] = sub * (1 - a[..., 3:]) + a[..., :3] * 255 * a[..., 3:]
 
 
-paste(img, os.path.join(ROOT, "logo", "kennyde-logo.png"), 0.4 * S, cx - 205 * S, 465 * S)
-paste(img, os.path.join(ROOT, "logo", "kennyde-wordmark.png"), S, None, 905 * S)   # Kenny Sans, centred
+paste(img, os.path.join(ROOT, "logo", "kennyde-logo.png"), 0.4 * BIG * S, cx - 205 * BIG * S, cy - 206 * BIG * S)
+paste(img, os.path.join(ROOT, "logo", "kennyde-wordmark.png"), BIG * S / 2, None, cy + 234 * BIG * S)   # Kenny Sans (drawn at 2x), centred
 
 # ---- dither once, then the dock area exactly black ----
 img += 1.25 * (rng.random((H, W, 3), np.float32) - rng.random((H, W, 3), np.float32))
