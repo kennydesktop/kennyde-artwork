@@ -35,6 +35,7 @@ def build(style, wclass):
     fb.setupCharacterMap(cmap)
 
     glyphs, hm = {}, {}
+    placed = {}
     pen = TTGlyphPen(None)
     pen.moveTo((60, 0)); pen.lineTo((60, G.CAP)); pen.lineTo((440, G.CAP)); pen.lineTo((440, 0)); pen.closePath()
     pen.moveTo((140, 80)); pen.lineTo((360, 80)); pen.lineTo((360, G.CAP - 80)); pen.lineTo((140, G.CAP - 80)); pen.closePath()
@@ -66,6 +67,8 @@ def build(style, wclass):
                     pen.lineTo(pt)
                 pen.closePath()
         glyphs[names[c]] = pen.glyph()
+        from shapely import affinity as _aff
+        placed[c] = (_aff.translate(g, sb, 0), w + 2 * sb)
         hm[names[c]] = (round(w + 2 * sb), xmin or 0)
 
     fb.setupGlyf(glyphs)
@@ -75,7 +78,7 @@ def build(style, wclass):
     fb.setupNameTable({"familyName": FAMILY, "styleName": style,
                        "uniqueFontIdentifier": f"KennyDE:{ps}-{style}",
                        "fullName": f"{FAMILY} {style}", "psName": f"{ps}-{style}",
-                       "version": "Version 1.000", "manufacturer": "KennyDE",
+                       "version": "Version 1.100", "manufacturer": "KennyDE",
                        "licenseDescription": "SIL Open Font License 1.1",
                        "licenseInfoURL": "https://openfontlicense.org"})
     fb.setupOS2(sTypoAscender=G.ASC + 60, sTypoDescender=G.DESC - 40, sTypoLineGap=180,
@@ -85,6 +88,13 @@ def build(style, wclass):
     fb.font["head"].macStyle = 1 if style == "Bold" else 0
     os.makedirs(OUT, exist_ok=True)
     path = os.path.abspath(os.path.join(OUT, f"{ps}-{style}.ttf"))
+    # kerning, worked out from the outlines (kern.py)
+    import kern
+    from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+    kchars = [c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;-'\"?!" if c in placed]
+    kerns = kern.kerning(placed, kchars, G.SB + WIDEN[style][1])
+    addOpenTypeFeaturesFromString(fb.font, kern.feature(kerns, names))
+    print(f"{style}: {len(kerns)} kerning pairs", file=sys.stderr)
     fb.save(path)
     return path
 
